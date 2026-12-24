@@ -26,7 +26,7 @@ struct ProgressScreen: View {
                         .padding(.vertical, 14)
                         .padding(.horizontal, 6)
                         .frame(maxWidth: .infinity)
-                        .background(count > 0 ? Color.white : Palette.sage.opacity(0.18), in: .rect(cornerRadius: 24))
+                        .background(count > 0 ? Palette.sage.opacity(0.6) : Palette.sage.opacity(0.18), in: .rect(cornerRadius: 24))
                         .accessibilityElement(children: .combine)
                     }
                 }

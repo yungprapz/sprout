@@ -66,7 +66,7 @@ struct HomeView: View {
 
     private func week(_ stats: FocusStats) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("\(stats.currentStreak) day streak").font(.heading).foregroundStyle(Palette.forest)
+            Text(stats.currentStreak > 0 ? "\(stats.currentStreak) day streak" : "Your week").font(.heading).foregroundStyle(Palette.forest)
             WeekRow(days: DayMark.week(history: model.state.history, now: model.now.wall))
         }
         .card()

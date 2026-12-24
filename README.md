@@ -61,4 +61,4 @@ swift test --package-path SproutCore
 | `ShieldExtension` | The screen shown over a blocked app |
 | `UITests` | Walks through the simulated app |
 
-The Xcode project is generated from `project.yml` and is not committed. Design decisions and iOS limits are in [docs/architecture.md](docs/architecture.md), and later work is in [docs/roadmap.md](docs/roadmap.md).
+The Xcode project is generated from `project.yml` and is not committed. How it should feel is in [docs/design.md](docs/design.md). Technical decisions and iOS limits are in [docs/architecture.md](docs/architecture.md), and later work is in [docs/roadmap.md](docs/roadmap.md).

@@ -25,9 +25,9 @@ Needs Supabase, Sign in with Apple and push notifications.
 
 ## Phase 3: garden
 
-- [ ] Garden and plant growth
-- [ ] Achievements
-- [ ] Statistics and session calendar
+- [x] Garden and plant growth
+- [x] Achievements
+- [ ] Weekly and monthly trends, and a session calendar
 - [ ] Family challenges
 
 ## Phase 4: expansion

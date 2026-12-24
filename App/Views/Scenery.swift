@@ -120,6 +120,8 @@ struct PetalFall: View {
                     .animation(.easeIn(duration: 2.4 + Double(index % 5) * 0.4).delay(Double(index % 6) * 0.15), value: hasFallen)
             }
         }
+        .clipped()
+        .opacity(hasFallen ? 1 : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onAppear { hasFallen = !reduceMotion && !Motion.isStill }

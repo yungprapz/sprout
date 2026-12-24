@@ -73,7 +73,7 @@ final class SproutUITests: XCTestCase {
         tap("Skip ahead 5 minutes")
         tap("Leave early")
         tap("End session")
-        XCTAssertTrue(app.staticTexts["0 day streak"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Your week"].waitForExistence(timeout: 5))
     }
 
     func testEmergencyRelease() {
@@ -86,7 +86,7 @@ final class SproutUITests: XCTestCase {
         word.tap()
         word.typeText("RELEASE")
         tap("Unblock everything")
-        XCTAssertTrue(app.staticTexts["0 day streak"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Your week"].waitForExistence(timeout: 5))
     }
 
     // MARK: Steps

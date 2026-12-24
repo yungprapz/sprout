@@ -19,11 +19,11 @@ struct OnboardingView: View {
                     if step != .welcome {
                         PlantView(plant: .sunflower, growth: growth)
                             .modifier(Breeze())
-                            .frame(height: 210)
+                            .containerRelativeFrame(.vertical) { height, _ in min(260, height * 0.34) }
                             .padding(.bottom, 18)
                     }
                 }
-                .frame(height: 280)
+                .containerRelativeFrame(.vertical) { height, _ in min(340, height * 0.44) }
                 .animation(.spring(duration: 1.1), value: growth)
                 VStack(alignment: .leading, spacing: 18) { copy }
                     .padding(24)
@@ -39,7 +39,7 @@ struct OnboardingView: View {
         switch step {
         case .welcome:
             heading("Put your phone down. Grow something.",
-                    "Tap your sticker and choose how long. Distracting apps rest while a plant grows, and every one you finish stays in your garden.")
+                    "Tap your sticker and your apps rest while a plant grows. Every one you finish stays in your garden.")
         case .permission:
             heading("Let Sprout quiet your apps", "iOS uses Screen Time to do this. Sprout never sees which apps you choose or how you use them.")
         case .pair:

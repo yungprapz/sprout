@@ -102,6 +102,7 @@ struct EarlyExitView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var reason = ""
+    @FocusState private var isWriting: Bool
 
     var body: some View {
         ScrollView {
@@ -126,11 +127,14 @@ struct EarlyExitView: View {
         }
         .background(Palette.cream)
         .bottomBar {
-            Button("Keep growing") {
-                model.cancelExit()
-                dismiss()
+            // Out of the way of the keyboard, where it would cover Continue.
+            if !isWriting {
+                Button("Keep growing") {
+                    model.cancelExit()
+                    dismiss()
+                }
+                .buttonStyle(PrimaryButton())
             }
-            .buttonStyle(PrimaryButton())
         }
         .foregroundStyle(Palette.charcoal)
         .fontDesign(.rounded)
@@ -149,10 +153,14 @@ struct EarlyExitView: View {
             Text("What has come up?").font(.title3)
             TextField("A sentence is plenty", text: $reason, axis: .vertical)
                 .lineLimit(3...6)
+                .focused($isWriting)
                 .padding(16)
                 .background(.white, in: .rect(cornerRadius: 20))
                 .accessibilityIdentifier("reason")
-            Button("Continue") { model.submitReason(reason) }
+            Button("Continue") {
+                isWriting = false
+                model.submitReason(reason)
+            }
                 .buttonStyle(SecondaryButton())
                 .disabled(reason.trimmingCharacters(in: .whitespacesAndNewlines).count < SproutRules.minimumReasonLength)
         case .coolingOff(let remaining):

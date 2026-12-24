@@ -71,8 +71,8 @@ public enum Plant: String, CaseIterable, Codable, Sendable {
 
     private static let seedling: Drawing = {
         var art = Drawing()
-        art.add(leaf(Ink.fresh, Ink.freshShade), scale: 0.13, turn: -0.9)
-        art.add(leaf(Ink.fresh, Ink.freshShade), scale: 0.13, turn: 0.9)
+        art.add(leaf(Ink.fresh, Ink.freshShade), scale: 0.2, turn: -0.9)
+        art.add(leaf(Ink.fresh, Ink.freshShade), scale: 0.2, turn: 0.9)
         return art
     }()
 
