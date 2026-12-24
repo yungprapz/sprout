@@ -17,6 +17,9 @@ struct SelectionButton: View {
     /// shown to make a surprise visible.
     private var title: String {
         if count == 0 { return "Choose apps" }
+        if mode == .essentialsOnly, count > SproutRules.maximumSelection {
+            return "\(count) apps, limit is \(SproutRules.maximumSelection)"
+        }
         return mode == .essentialsOnly ? "\(count) apps allowed" : "\(count) chosen"
     }
 

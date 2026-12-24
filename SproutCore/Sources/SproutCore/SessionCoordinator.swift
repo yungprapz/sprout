@@ -94,8 +94,13 @@ public final class SessionCoordinator {
             guard let selection = preferences[selectionFor: preferences.mode], selection.itemCount > 0 else {
                 throw SproutError.nothingSelected
             }
-            try restrictor.apply(RestrictionPlan(mode: preferences.mode, selection: selection,
-                                                 blockAppInstallation: false))
+            do {
+                try restrictor.apply(RestrictionPlan(mode: preferences.mode, selection: selection,
+                                                     blockAppInstallation: false))
+            } catch {
+                restrictor.clear()
+                throw error
+            }
         }
     }
 

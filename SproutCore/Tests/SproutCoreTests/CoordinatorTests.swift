@@ -78,6 +78,12 @@ final class CoordinatorTests: XCTestCase {
         XCTAssertNil(restrictor.applied)
     }
 
+    func testFailedRestrictionTestLeavesNothingBlocked() throws {
+        restrictor.fails = true
+        XCTAssertThrowsError(try coordinator().beginRestrictionTest())
+        XCTAssertNil(restrictor.applied)
+    }
+
     func testEnforcementFailureIsReported() throws {
         try start(minutes: 30)
         restrictor.fails = true

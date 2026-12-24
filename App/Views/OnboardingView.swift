@@ -46,7 +46,7 @@ struct OnboardingView: View {
             heading(model.state.tags.isEmpty ? "Pair your sticker" : "Sticker paired",
                     model.state.tags.isEmpty ? "Hold it against the top of your iPhone." : "Keep it somewhere you like to be without your phone, such as the kitchen or by your bed.")
         case .essentials:
-            heading("What should always work?", "Start with Phone and Messages. Then add maps, banking, health and sign-in code apps. Pick apps one by one, because choosing a category allows everything in it.")
+            heading("What should always work?", "Start with Phone and Messages. Then add maps, banking, health and sign-in code apps. Pick apps one by one, up to 50, because choosing a category adds everything in it.")
             SelectionButton(mode: .essentialsOnly)
         case .test:
             heading("One quick check", "Make sure your sticker and blocking both work.")
@@ -76,7 +76,7 @@ struct OnboardingView: View {
         case .essentials:
             Button("Continue") { step = .test }
                 .buttonStyle(PrimaryButton())
-                .disabled((model.state.preferences.essentials?.itemCount ?? 0) == 0)
+                .disabled(!(1...SproutRules.maximumSelection).contains(model.state.preferences.essentials?.itemCount ?? 0))
         case .test:
             Button("Finish setup") { model.finishOnboarding() }
                 .buttonStyle(PrimaryButton())

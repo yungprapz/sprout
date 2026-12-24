@@ -196,4 +196,6 @@ public enum SproutRules {
     /// then leave instantly hours later.
     public static let exitConfirmationWindow: TimeInterval = 10 * 60
     public static let minimumReasonLength = 10
+    /// Apple allows 50 apps, websites or categories in each list.
+    public static let maximumSelection = 50
 }

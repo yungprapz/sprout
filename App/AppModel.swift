@@ -121,6 +121,7 @@ final class AppModel {
             try services.coordinator.beginRestrictionTest()
             blockingTest = .running(report: services.blockingReport())
         } catch {
+            blockingTest = .idle
             report(error)
         }
     }

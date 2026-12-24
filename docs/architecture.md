@@ -40,6 +40,7 @@ Emergency release needs no sticker and no wait, only typing one word. It is reco
 | The Family Controls capability needs Apple's approval for distribution[^1] | Development builds work first. TestFlight needs approval for the app and for each of the two extensions. |
 | Schedules must be at least 15 minutes[^2] | 15 minutes is the shortest session. |
 | End callbacks arrive only when the device is in use[^3], and developers report missed ones[^4] | A second callback follows one minute later. A notification also invites the person to open Sprout, which unblocks apps. |
+| Each list holds at most 50 apps[^6], and iOS drops a longer one without an error | Sprout refuses longer lists. It also reads the block back after setting it and reports a failure if iOS did not keep it. |
 | Sprout cannot identify apps or categories | No Entertainment asks the person to choose categories such as Games once. |
 | A sticker opens an app directly only through a universal link[^5] | Phase 1 uses scanning inside the app, or a Shortcuts automation that opens Sprout. A link needs a web domain. |
 | A Shortcuts automation cannot prove which sticker was tapped | It can start a session. It is never accepted for leaving early. |
@@ -52,3 +53,4 @@ Sprout also asks iOS to prevent app deletion during a session, which covers Spro
 [^3]: [DeviceActivityCenter](https://developer.apple.com/documentation/deviceactivity/deviceactivitycenter), Apple.
 [^4]: [intervalDidEnd not firing for non-repeating timed unlock](https://developer.apple.com/forums/thread/820956), Apple Developer Forums. This is an unconfirmed developer report.
 [^5]: [Adding support for background tag reading](https://developer.apple.com/documentation/corenfc/adding-support-for-background-tag-reading), Apple.
+[^6]: [applicationCategories](https://developer.apple.com/documentation/managedsettings/shieldsettings/applicationcategories-swift.property), Apple. The limit is documented. The silent failure was seen on a device.

@@ -10,11 +10,16 @@ import SproutCore
 enum NativeEnforcementError: LocalizedError {
     case missingAppGroup
     case nothingSelected
+    case tooMany(Int)
+    case notAccepted(String)
 
     var errorDescription: String? {
         switch self {
         case .missingAppGroup: return "Sprout cannot reach its shared storage. Check the App Group in the build settings."
         case .nothingSelected: return "Choose at least one app first."
+        case .tooMany(let count):
+            return "Your list has \(count) apps, and iOS allows at most \(SproutRules.maximumSelection). Untick whole categories and choose apps one by one."
+        case .notAccepted(let details): return "iOS did not switch blocking on, so nothing is blocked.\n\n\(details)"
         }
     }
 }
@@ -37,6 +42,10 @@ struct NativeRestrictor: Restrictor {
 
     func apply(_ plan: RestrictionPlan) throws {
         let selection = try JSONDecoder().decode(FamilyActivitySelection.self, from: plan.selection.data)
+        // Past this limit iOS drops the setting without an error.
+        let largest = [selection.applicationTokens.count, selection.webDomainTokens.count,
+                       plan.mode == .essentialsOnly ? 0 : selection.categoryTokens.count].max() ?? 0
+        guard largest <= SproutRules.maximumSelection else { throw NativeEnforcementError.tooMany(largest) }
         switch plan.mode {
         case .essentialsOnly:
             // An empty list would block everything, Messages included.
@@ -55,6 +64,30 @@ struct NativeRestrictor: Restrictor {
         store.application.denyAppRemoval = true
         store.application.denyAppInstallation = plan.blockAppInstallation ? true : nil
         store.dateAndTime.requireAutomaticDateAndTime = true
+
+        // iOS reports no failure, so read the block back before trusting it.
+        let isOn = store.shield.applicationCategories != nil
+            || !(store.shield.applications ?? []).isEmpty || !(store.shield.webDomains ?? []).isEmpty
+        guard isOn else {
+            throw NativeEnforcementError.notAccepted("\(report)\n\(Self.probe(selection.applicationTokens))")
+        }
+    }
+
+    /// Finds which form of block iOS will keep, to explain a refusal. Uses a
+    /// separate store and leaves nothing behind.
+    private static func probe(_ tokens: Set<ApplicationToken>) -> String {
+        let trial = ManagedSettingsStore(named: .init("sprout.probe"))
+        defer { trial.clearAllSettings() }
+        func keeps(_ policy: ShieldSettings.ActivityCategoryPolicy<Application>) -> String {
+            trial.shield.applicationCategories = policy
+            return trial.shield.applicationCategories == nil ? "refused" : "kept"
+        }
+        return """
+            Allowed apps: \(tokens.count)
+            Block all: \(keeps(.all()))
+            Block all but one: \(keeps(.all(except: Set(tokens.prefix(1)))))
+            Block all but list: \(keeps(.all(except: tokens)))
+            """
     }
 
     func clear() { store.clearAllSettings() }

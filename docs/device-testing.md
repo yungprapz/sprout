@@ -13,10 +13,10 @@ Nothing here can be checked in the Simulator. Use a development build, a 15 minu
 
 ## Behaviour that Apple does not document clearly
 
-- [ ] Sprout opens during an Essentials Only session, even if it is not on the list. If it does not, early exit is unreachable and Sprout must be added to the list.
+- [ ] Sprout opens during an Essentials Only session without being on the list. Apple documents that an app is exempt from its own block.
 - [ ] Phone calls and emergency calls work in every mode.
 - [ ] Messages, Camera and a banking app open when chosen as essentials.
-- [ ] More than 50 essential apps can be chosen. Developers have reported a limit near that number.
+- [ ] Choosing more than 50 essential apps is refused with a clear message.
 
 ## Trying to get around it
 

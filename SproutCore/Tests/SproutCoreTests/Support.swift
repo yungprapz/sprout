@@ -18,8 +18,9 @@ final class FakeRestrictor: Restrictor {
     var applied: RestrictionPlan?
     var fails = false
     func apply(_ plan: RestrictionPlan) throws {
-        if fails { throw CocoaError(.featureUnsupported) }
+        // Like the real one, a failure can leave some settings behind.
         applied = plan
+        if fails { throw CocoaError(.featureUnsupported) }
     }
     func clear() { applied = nil }
 }
