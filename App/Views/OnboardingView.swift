@@ -1,6 +1,7 @@
 import SproutCore
 import SwiftUI
 
+/// Setup grows a plant, so progress is visible from the first tap.
 struct OnboardingView: View {
     private enum Step: Int, CaseIterable { case welcome, permission, pair, essentials, test }
 
@@ -8,68 +9,86 @@ struct OnboardingView: View {
     @State private var step = Step.welcome
     @State private var tagTested = false
 
+    private var growth: Double { [0.2, 0.4, 0.6, 0.78, tagTested ? 1 : 0.9][step.rawValue] }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                ProgressView(value: Double(step.rawValue + 1), total: Double(Step.allCases.count))
-                    .accessibilityLabel("Setup progress")
-                stepContent
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack(alignment: .bottom) {
+                    GardenView(plants: step == .welcome ? [.daisy, .sunflower, .lavender, .clover, .tulip, .tulip, .blossom] : [])
+                    if step != .welcome {
+                        PlantView(plant: .sunflower, growth: growth)
+                            .modifier(Breeze())
+                            .frame(height: 210)
+                            .padding(.bottom, 18)
+                    }
+                }
+                .frame(height: 280)
+                .animation(.spring(duration: 1.1), value: growth)
+                VStack(alignment: .leading, spacing: 18) { copy }
+                    .padding(24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(24)
+            .background(Palette.cream)
         }
+        .skyBackdrop()
+        .bottomBar { action }
     }
 
-    @ViewBuilder private var stepContent: some View {
+    @ViewBuilder private var copy: some View {
         switch step {
         case .welcome:
-            heading("Welcome to Sprout", "Tap your sticker, choose a length of time, and Sprout sets distracting apps aside until it is over.")
-            Button("Get started") { step = .permission }.buttonStyle(PrimaryButton())
+            heading("Put your phone down. Grow something.",
+                    "Tap your sticker and choose how long. Distracting apps rest while a plant grows, and every one you finish stays in your garden.")
         case .permission:
-            heading("Allow Screen Time access", "iOS uses Screen Time to block apps. Sprout never sees which apps you choose or how you use them.")
-            Button("Continue") {
-                Task { if await model.allowScreenTime() { step = .pair } }
-            }
-            .buttonStyle(PrimaryButton())
+            heading("Let Sprout quiet your apps", "iOS uses Screen Time to do this. Sprout never sees which apps you choose or how you use them.")
         case .pair:
-            heading("Pair your sticker", "Hold the sticker against the top of your iPhone.")
-            if model.state.tags.isEmpty {
-                Button("Scan sticker") { Task { await model.pairTag() } }
-                    .buttonStyle(PrimaryButton())
-                    .disabled(model.isScanning)
-            } else {
-                Label("Sticker paired", systemImage: "checkmark.circle.fill").font(.title3)
-                Button("Continue") { step = .essentials }.buttonStyle(PrimaryButton())
-            }
+            heading(model.state.tags.isEmpty ? "Pair your sticker" : "Sticker paired",
+                    model.state.tags.isEmpty ? "Hold it against the top of your iPhone." : "Keep it somewhere you like to be without your phone, such as the kitchen or by your bed.")
         case .essentials:
-            heading("Choose your essentials", "These apps always stay open. Start with Phone and Messages, then add maps, banking, health and sign-in code apps. Include Sprout if you see it.")
+            heading("What should always work?", "Start with Phone and Messages. Then add maps, banking, health and sign-in code apps. Include Sprout if you see it.")
             SelectionButton(mode: .essentialsOnly)
-            Button("Continue") { step = .test }
-                .buttonStyle(PrimaryButton())
-                .disabled((model.state.preferences.essentials?.itemCount ?? 0) == 0)
         case .test:
-            heading("Try it out", "Check that your sticker and blocking both work.")
+            heading("One quick check", "Make sure your sticker and blocking both work.")
             Button(tagTested ? "Sticker works" : "Test sticker", systemImage: tagTested ? "checkmark" : "wave.3.right") {
                 Task { tagTested = await model.testTag() }
             }
             .buttonStyle(SecondaryButton())
             .disabled(model.isScanning)
-            VStack(alignment: .leading, spacing: 12) {
-                Button("Test blocking", systemImage: "leaf") { Task { await model.testBlocking() } }
-                    .buttonStyle(SecondaryButton())
-                Text("Then leave Sprout and open an app that is not on your list. Blocking stops when you come back here.")
-                    .font(.callout)
+            Button("Test blocking", systemImage: "leaf") { Task { await model.testBlocking() } }
+                .buttonStyle(SecondaryButton())
+            Text("After Test blocking, leave Sprout and open an app that is not on your list. Blocking stops when you come back.")
+                .font(.callout)
+        }
+    }
+
+    @ViewBuilder private var action: some View {
+        switch step {
+        case .welcome:
+            Button("Get started") { step = .permission }.buttonStyle(PrimaryButton())
+        case .permission:
+            Button("Continue") { Task { if await model.allowScreenTime() { step = .pair } } }.buttonStyle(PrimaryButton())
+        case .pair:
+            if model.state.tags.isEmpty {
+                Button("Scan sticker") { Task { await model.pairTag() } }
+                    .buttonStyle(PrimaryButton())
+                    .disabled(model.isScanning)
+            } else {
+                Button("Continue") { step = .essentials }.buttonStyle(PrimaryButton())
             }
+        case .essentials:
+            Button("Continue") { step = .test }
+                .buttonStyle(PrimaryButton())
+                .disabled((model.state.preferences.essentials?.itemCount ?? 0) == 0)
+        case .test:
             Button("Finish setup") { model.finishOnboarding() }
                 .buttonStyle(PrimaryButton())
                 .disabled(!tagTested)
         }
     }
 
-    private func heading(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Image(systemName: "leaf.fill").font(.system(size: 44)).foregroundStyle(Palette.sage).accessibilityHidden(true)
-            Text(title).font(.largeTitle.bold()).foregroundStyle(Palette.forest).accessibilityAddTraits(.isHeader)
-            Text(text).font(.title3)
-        }
+    @ViewBuilder private func heading(_ title: String, _ text: String) -> some View {
+        Text(title).font(.display).foregroundStyle(Palette.forest).accessibilityAddTraits(.isHeader)
+        Text(text).font(.title3)
     }
 }

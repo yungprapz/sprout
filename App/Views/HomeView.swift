@@ -8,144 +8,124 @@ struct HomeView: View {
         let stats = model.stats
         NavigationStack {
             ScrollView {
-                VStack(spacing: 20) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("\(stats.currentStreak) day streak", systemImage: "leaf.fill")
-                            .font(.title.bold())
-                            .foregroundStyle(Palette.forest)
-                        Text("Finish a session of 30 minutes or more to grow your streak.")
+                VStack(spacing: 0) {
+                    GardenView(plants: model.state.garden)
+                        .containerRelativeFrame(.vertical) { height, _ in max(330, height * 0.6) }
+                        .overlay(alignment: .top) { header(stats) }
+                    VStack(spacing: 16) {
+                        week(stats)
+                        if let next = Milestone.next(stats) { MilestoneRow(milestone: next, stats: stats).card() }
                     }
-                    .card()
-
-                    Button { Task { await model.tapSticker() } } label: {
-                        Label("Tap your sticker", systemImage: "wave.3.right")
-                    }
-                    .buttonStyle(PrimaryButton())
-                    .disabled(model.isScanning)
-
-                    VStack(spacing: 14) {
-                        row("Focused today", Format.words(stats.focusedToday))
-                        row("Longest streak", stats.longestStreak == 1 ? "1 day" : "\(stats.longestStreak) days")
-                        row("Days without leaving early", "\(stats.daysWithoutEarlyExit)")
-                        row("Sessions completed", "\(stats.completedSessions)")
-                        row("Total focus time", Format.words(stats.totalFocused))
-                        if let rate = stats.completionRate {
-                            row("Completion rate", rate.formatted(.percent.precision(.fractionLength(0))))
-                        }
-                        if stats.emergencyExits > 0 { row("Emergency releases", "\(stats.emergencyExits)") }
-                    }
-                    .card()
-
-                    Text("Focus time counts sessions you finished. It does not measure how much you used your phone.")
-                        .font(.footnote)
+                    .padding(20)
                 }
-                .padding(24)
+                .background(Palette.cream)
             }
-            .background(Palette.cream)
-            .navigationTitle("Sprout")
-            .toolbar {
-                NavigationLink { SettingsView() } label: { Label("Settings", systemImage: "gearshape") }
+            .skyBackdrop()
+            .bottomBar {
+                Button { Task { await model.tapSticker() } } label: {
+                    Label("Tap your sticker", systemImage: "wave.3.right")
+                }
+                .buttonStyle(PrimaryButton())
+                .disabled(model.isScanning)
             }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: Binding(get: { model.startPermit != nil }, set: { if !$0 { model.startPermit = nil } })) {
                 DurationView()
             }
         }
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        LabeledContent(title) { Text(value).bold().foregroundStyle(Palette.forest) }
+    private func header(_ stats: FocusStats) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Sky.greeting).font(.display).foregroundStyle(Palette.forest)
+                Text(encouragement(stats)).font(.body.weight(.medium)).foregroundStyle(Palette.forest)
+            }
+            Spacer(minLength: 12)
+            NavigationLink { ProgressScreen() } label: { icon("chart.bar.fill") }.accessibilityLabel("Progress")
+            NavigationLink { SettingsView() } label: { icon("gearshape.fill") }.accessibilityLabel("Settings")
+        }
+        .padding(20)
+    }
+
+    private func icon(_ name: String) -> some View {
+        Image(systemName: name)
+            .foregroundStyle(Palette.forest)
+            .frame(width: 46, height: 46)
+            .background(.white.opacity(0.75), in: .circle)
+    }
+
+    /// Says when today is done, so there is no pull to keep going.
+    private func encouragement(_ stats: FocusStats) -> String {
+        let today = DayMark.week(history: model.state.history, now: model.now.wall).last
+        if today?.qualifies == true { return "Today is taken care of. Enjoy it." }
+        if stats.completedSessions == 0 { return "Your first plant is one session away." }
+        if stats.currentStreak > 0 { return "30 minutes today keeps your streak growing." }
+        return "30 minutes today starts a fresh streak."
+    }
+
+    private func week(_ stats: FocusStats) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("\(stats.currentStreak) day streak").font(.heading).foregroundStyle(Palette.forest)
+            WeekRow(days: DayMark.week(history: model.state.history, now: model.now.wall))
+        }
+        .card()
     }
 }
 
-struct DurationView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    @State private var minutes = 30
-    @State private var isCustom = false
-    @State private var isStarting = false
+struct WeekRow: View {
+    let days: [DayMark]
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
-                        ForEach(SproutRules.presetMinutes, id: \.self) { preset in
-                            option(Format.words(TimeInterval(preset * 60)), selected: !isCustom && minutes == preset) {
-                                isCustom = false
-                                minutes = preset
-                            }
+        HStack(spacing: 0) {
+            ForEach(days) { day in
+                VStack(spacing: 8) {
+                    ZStack {
+                        Circle().fill(day.qualifies ? Palette.forest : Palette.sage.opacity(0.25))
+                        if day.isToday, !day.qualifies {
+                            Circle().strokeBorder(Palette.terracotta, style: StrokeStyle(lineWidth: 2.5, dash: [4, 4]))
                         }
+                        if day.qualifies { Image(systemName: "leaf.fill").foregroundStyle(Palette.butter) }
                     }
-                    option("Custom", selected: isCustom) { isCustom = true }
-                    if isCustom {
-                        Stepper(Format.words(TimeInterval(minutes * 60)), value: $minutes, in: 15...720, step: 15)
-                            .font(.title3).card()
-                    }
-                    Label(model.state.preferences.mode.title, systemImage: "leaf").font(.headline)
-                    Button("Start \(Format.words(TimeInterval(minutes * 60)))") {
-                        isStarting = true
-                        Task {
-                            await model.start(minutes: minutes)
-                            isStarting = false
-                        }
-                    }
-                    .buttonStyle(PrimaryButton())
-                    .disabled(isStarting)
-                    .accessibilityIdentifier("startSession")
-                    Text(model.state.preferences.commitment.startNote).font(.callout).multilineTextAlignment(.center)
+                    .frame(width: 36, height: 36)
+                    Text(day.isToday ? "Today" : day.id.formatted(.dateTime.weekday(.abbreviated)))
+                        .font(.caption.weight(day.isToday ? .bold : .medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                .padding(24)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement()
+                .accessibilityLabel("\(day.id.formatted(.dateTime.weekday(.wide))), \(day.qualifies ? "done" : "not done")")
             }
-            .background(Palette.cream)
-            .navigationTitle("How long?")
-            .toolbar { Button("Not now") { dismiss() } }
-        }
-    }
-
-    private func option(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.title3.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 72)
-                .background(selected ? Palette.forest : .white, in: .rect(cornerRadius: 20))
-                .foregroundStyle(selected ? Palette.cream : Palette.forest)
-        }
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-extension RestrictionMode {
-    var title: String {
-        switch self {
-        case .essentialsOnly: return "Essentials Only"
-        case .noEntertainment: return "No Entertainment"
-        case .custom: return "Custom"
-        }
-    }
-
-    var explanation: String {
-        switch self {
-        case .essentialsOnly: return "Blocks everything except the apps you choose."
-        case .noEntertainment: return "Blocks the categories you choose, such as Games, Social and Entertainment. iOS does not let Sprout pick them for you."
-        case .custom: return "Blocks only the apps and websites you choose."
         }
     }
 }
 
-extension CommitmentLevel {
-    var title: String {
-        switch self {
-        case .standard: return "Standard"
-        case .committed: return "Committed"
-        case .accountability: return "Accountability"
-        }
-    }
+struct MilestoneRow: View {
+    let milestone: Milestone
+    let stats: FocusStats
 
-    var startNote: String {
-        switch self {
-        case .standard: return "Leaving early takes a tap of your sticker."
-        case .committed: return "Leaving early takes a tap of your sticker, a written reason and a 5 minute wait."
-        case .accountability: return "Leaving early also lets your partner know."
+    var body: some View {
+        let earned = milestone.isEarned(stats), goal = milestone.goal
+        HStack(spacing: 16) {
+            ZStack {
+                Circle().stroke(Palette.sage.opacity(0.3), lineWidth: 6)
+                Circle().trim(from: 0, to: milestone.fraction(stats))
+                    .stroke(Palette.terracotta, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: earned ? "checkmark" : "leaf.fill")
+                    .fontWeight(.bold)
+                    .foregroundStyle(earned ? Palette.terracotta : Palette.sage)
+            }
+            .frame(width: 52, height: 52)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(milestone.title).font(.headline).foregroundStyle(Palette.forest)
+                Text(earned ? "Earned with \(Format.count(goal.count, goal.unit))"
+                     : "\(milestone.current(stats)) of \(Format.count(goal.count, goal.unit))")
+                    .font(.subheadline)
+            }
+            Spacer(minLength: 0)
         }
+        .accessibilityElement(children: .combine)
     }
 }

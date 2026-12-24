@@ -65,10 +65,11 @@ public final class SessionCoordinator {
         try store.transaction { try change(&$0.state, clock.now()) }
     }
 
-    public func start(_ permit: StartPermit, duration: TimeInterval) throws -> FocusSession {
+    public func start(_ permit: StartPermit, duration: TimeInterval,
+                      intention: String? = nil) throws -> FocusSession {
         try store.transaction { tx in
             let now = clock.now()
-            let (session, isNew) = try tx.state.start(permit, duration: duration, now: now)
+            let (session, isNew) = try tx.state.start(permit, duration: duration, intention: intention, now: now)
             guard isNew else { return session }
             // Saved first: if the app dies here, the next launch finishes the job.
             try tx.commit()

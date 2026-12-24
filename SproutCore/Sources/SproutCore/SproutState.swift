@@ -88,7 +88,7 @@ public struct SproutState: Codable, Equatable, Sendable {
     }
 
     /// Starts a session, or returns the running one unchanged.
-    public mutating func start(_ permit: StartPermit, duration: TimeInterval,
+    public mutating func start(_ permit: StartPermit, duration: TimeInterval, intention: String? = nil,
                                now: Moment) throws -> (session: FocusSession, isNew: Bool) {
         reconcile(now: now)
         if let activeSession { return (activeSession, false) }
@@ -103,7 +103,7 @@ public struct SproutState: Codable, Equatable, Sendable {
             id: UUID(), startedAt: now.wall, duration: duration,
             plan: RestrictionPlan(mode: preferences.mode, selection: selection,
                                   blockAppInstallation: preferences.blockAppInstallation),
-            commitment: preferences.commitment, exitRequest: nil, anchor: now, elapsedAtAnchor: 0)
+            commitment: preferences.commitment, intention: intention, exitRequest: nil, anchor: now, elapsedAtAnchor: 0)
         activeSession = session
         return (session, true)
     }
@@ -189,7 +189,8 @@ public struct SproutState: Codable, Equatable, Sendable {
         let record = SessionRecord(
             id: session.id, startedAt: session.startedAt, endedAt: now.wall.addingTimeInterval(-overrun),
             plannedDuration: session.duration, focusedDuration: focused, mode: session.plan.mode,
-            commitment: session.commitment, outcome: outcome, reason: reason)
+            commitment: session.commitment, outcome: outcome, reason: reason,
+            intention: session.intention)
         history.append(record)
         activeSession = nil
         return record

@@ -140,11 +140,12 @@ final class AppModel {
         }
     }
 
-    func start(minutes: Int) async {
+    func start(minutes: Int, intention: String?) async {
         guard let permit = startPermit else { return }
         do {
             try await services.authorizer.request()
-            let session = try services.coordinator.start(permit, duration: TimeInterval(minutes * 60))
+            let session = try services.coordinator.start(permit, duration: TimeInterval(minutes * 60),
+                                                             intention: intention)
             if services.mode == .native {
                 CompletionReminder.schedule(after: session.remaining(at: services.clock.now()))
             }

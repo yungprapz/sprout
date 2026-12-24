@@ -7,7 +7,7 @@ final class SproutUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        app.launchArguments = ["-resetSimulation"]
+        app.launchArguments = ["-resetSimulation", "-stillImages"]
         // The notification prompt belongs to the system, not the app.
         addUIInterruptionMonitor(withDescription: "Notifications") { alert in
             alert.buttons["Allow"].tap()
@@ -25,20 +25,31 @@ final class SproutUITests: XCTestCase {
         XCTAssertTrue(app.alerts.staticTexts["Your session is still going. Tapping again does not end it."]
             .waitForExistence(timeout: 5))
         app.alerts.buttons["OK"].tap()
-        XCTAssertTrue(app.staticTexts["You are focusing"].exists)
+        XCTAssertTrue(sessionTitle.exists)
 
         // The session survives the app being killed.
         app.terminate()
-        app.launchArguments = []
+        app.launchArguments = ["-stillImages"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["You are focusing"].waitForExistence(timeout: 10))
+        XCTAssertTrue(sessionTitle.waitForExistence(timeout: 10))
 
-        for _ in 0..<6 where app.staticTexts["You are focusing"].exists { tap("Skip ahead 5 minutes") }
-        XCTAssertTrue(app.staticTexts["Well done"].waitForExistence(timeout: 5))
+        for index in 0..<6 where sessionTitle.exists {
+            tap("Skip ahead 5 minutes")
+            if index == 3 {
+                app.swipeDown()
+                screenshot("3b Growing")
+            }
+        }
+        XCTAssertTrue(app.staticTexts["You grew a daisy"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 2)
         screenshot("4 Complete")
-        tap("Done")
+        tap("Add to my garden")
         XCTAssertTrue(app.staticTexts["1 day streak"].waitForExistence(timeout: 5))
         screenshot("5 Home")
+        tap("Progress")
+        XCTAssertTrue(app.navigationBars["Progress"].waitForExistence(timeout: 5))
+        screenshot("8 Progress")
+        app.navigationBars.buttons.firstMatch.tap()
         tap("Settings")
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
         screenshot("7 Settings")
@@ -47,20 +58,20 @@ final class SproutUITests: XCTestCase {
     func testEarlyExit() {
         onboard()
         startSession()
-        tap("I need to leave early")
+        tap("Leave early")
         tap("Scan sticker")
         let reason = app.descendants(matching: .any)["reason"].firstMatch
         XCTAssertTrue(reason.waitForExistence(timeout: 5))
         reason.tap()
         reason.typeText("Picking someone up")
         tap("Continue")
-        XCTAssertTrue(app.staticTexts["You can close this screen and come back. Choose Keep going to stay in your session."]
-            .waitForExistence(timeout: 5))
+        let waiting = app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Breathe'")).firstMatch
+        XCTAssertTrue(waiting.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["End session"].exists)
         screenshot("6 Cooling off")
         tap("Close")
         tap("Skip ahead 5 minutes")
-        tap("I need to leave early")
+        tap("Leave early")
         tap("End session")
         XCTAssertTrue(app.staticTexts["0 day streak"].waitForExistence(timeout: 5))
     }
@@ -101,18 +112,24 @@ final class SproutUITests: XCTestCase {
         tap("Continue")
         tap("Test sticker")
         XCTAssertTrue(app.buttons["Sticker works"].waitForExistence(timeout: 5))
+        screenshot("1b Setup")
         tap("Finish setup")
+        XCTAssertTrue(app.buttons["Tap your sticker"].waitForExistence(timeout: 5))
+        screenshot("1c Empty home")
     }
 
     private func startSession() {
         tap("Tap your sticker")
         let start = app.buttons["startSession"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
+        tap("Family")
         screenshot("2 Duration")
         start.tap()
-        XCTAssertTrue(app.staticTexts["You are focusing"].waitForExistence(timeout: 5))
+        XCTAssertTrue(sessionTitle.waitForExistence(timeout: 5))
         screenshot("3 Active")
     }
+
+    private var sessionTitle: XCUIElement { app.staticTexts["sessionTitle"] }
 
     private func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons[name].firstMatch

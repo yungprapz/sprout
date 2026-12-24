@@ -115,6 +115,8 @@ public struct FocusSession: Codable, Equatable, Identifiable, Sendable {
     public var duration: TimeInterval
     public var plan: RestrictionPlan
     public var commitment: CommitmentLevel
+    /// What the person said this time is for, shown back to them later.
+    public var intention: String?
     public var exitRequest: ExitRequest?
 
     /// Elapsed time is `elapsedAtAnchor` plus the time since `anchor`. The
@@ -164,10 +166,12 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     public var commitment: CommitmentLevel
     public var outcome: SessionOutcome
     public var reason: String?
+    public var intention: String?
 
     public init(id: UUID = UUID(), startedAt: Date, endedAt: Date, plannedDuration: TimeInterval,
                 focusedDuration: TimeInterval, mode: RestrictionMode = .essentialsOnly,
-                commitment: CommitmentLevel = .committed, outcome: SessionOutcome, reason: String? = nil) {
+                commitment: CommitmentLevel = .committed, outcome: SessionOutcome, reason: String? = nil,
+                intention: String? = nil) {
         self.id = id
         self.startedAt = startedAt
         self.endedAt = endedAt
@@ -177,6 +181,7 @@ public struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
         self.commitment = commitment
         self.outcome = outcome
         self.reason = reason
+        self.intention = intention
     }
 }
 
