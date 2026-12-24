@@ -1,0 +1,8 @@
+// Defaults for everyone. To build on a device, create Config/Local.xcconfig
+// (ignored by git) and override the first two values there.
+BUNDLE_PREFIX = com.example.sprout
+DEVELOPMENT_TEAM =
+
+APP_GROUP = group.$(BUNDLE_PREFIX)
+
+#include? "Local.xcconfig"

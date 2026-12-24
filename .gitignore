@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+# Generated from project.yml by XcodeGen
+*.xcodeproj/
+Generated/
+# Your own team and bundle identifiers
+Config/Local.xcconfig

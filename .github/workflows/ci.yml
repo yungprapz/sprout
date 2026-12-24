@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+  pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Core tests
+    runs-on: ubuntu-24.04
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path SproutCore
+
+  device-build:
+    name: Device build
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      # Unsigned, so this proves the native code compiles and nothing more.
+      - run: >
+          xcodebuild build -project Sprout.xcodeproj -scheme Sprout -configuration Release
+          -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -quiet
+
+  ui-tests:
+    name: UI tests (simulated)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Test on the newest available iPhone simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          xcodebuild test -project Sprout.xcodeproj -scheme Sprout -destination "id=$udid" \
+            -resultBundlePath Results.xcresult -quiet
+      - if: always()
+        run: xcrun xcresulttool export attachments --path Results.xcresult --output-path screenshots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots

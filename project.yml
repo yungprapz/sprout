@@ -1,0 +1,114 @@
+name: Sprout
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+packages:
+  SproutCore:
+    path: SproutCore
+
+targets:
+  Sprout:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - package: SproutCore
+      - target: SproutMonitor
+      - target: SproutShield
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX)
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: Sprout
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SproutAppGroup: $(APP_GROUP)
+        NFCReaderUsageDescription: Sprout reads your sticker to start a focus session and to confirm an early exit.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Light
+    entitlements:
+      path: Generated/App.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.developer.nfc.readersession.formats: [TAG]
+        com.apple.security.application-groups: [$(APP_GROUP)]
+
+  SproutMonitor:
+    type: app-extension
+    platform: iOS
+    sources: [MonitorExtension, Shared]
+    dependencies:
+      - package: SproutCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).monitor
+    info:
+      path: Generated/Monitor-Info.plist
+      properties:
+        CFBundleDisplayName: Sprout Monitor
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SproutAppGroup: $(APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SproutMonitor
+    entitlements:
+      path: Generated/Monitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [$(APP_GROUP)]
+
+  SproutShield:
+    type: app-extension
+    platform: iOS
+    sources: [ShieldExtension]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).shield
+    info:
+      path: Generated/Shield-Info.plist
+      properties:
+        CFBundleDisplayName: Sprout Shield
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationProvider
+    entitlements:
+      path: Generated/Shield.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+
+  SproutUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Sprout
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).uitests
+        GENERATE_INFOPLIST_FILE: true
+
+schemes:
+  Sprout:
+    build:
+      targets:
+        Sprout: all
+    test:
+      targets: [SproutUITests]
