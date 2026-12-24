@@ -96,13 +96,9 @@ public struct SproutState: Codable, Equatable, Sendable {
         guard (SproutRules.minimumDuration...SproutRules.maximumDuration).contains(duration) else {
             throw SproutError.invalidDuration
         }
-        guard let selection = preferences[selectionFor: preferences.mode], selection.itemCount > 0 else {
-            throw SproutError.nothingSelected
-        }
         let session = FocusSession(
             id: UUID(), startedAt: now.wall, duration: duration,
-            plan: RestrictionPlan(mode: preferences.mode, selection: selection,
-                                  blockAppInstallation: preferences.blockAppInstallation),
+            plan: try preferences.plan(),
             commitment: preferences.commitment, intention: intention, exitRequest: nil, anchor: now, elapsedAtAnchor: 0)
         activeSession = session
         return (session, true)

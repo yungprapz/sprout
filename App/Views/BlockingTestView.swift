@@ -17,7 +17,7 @@ struct BlockingTestView: View {
                 details(report)
             case .finished(let report):
                 Label("Test over, blocking is off", systemImage: "checkmark").font(.heading).foregroundStyle(Palette.forest)
-                Text("Did your apps show Resting for now? If not, the details below help find out why.")
+                Text("Did your apps show Resting for now? If one still opened, add it to Always block in Settings.")
                 button("Test again")
                 details(report)
             }

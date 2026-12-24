@@ -41,6 +41,7 @@ Emergency release needs no sticker and no wait, only typing one word. It is reco
 | Schedules must be at least 15 minutes[^2] | 15 minutes is the shortest session. |
 | End callbacks arrive only when the device is in use[^3], and developers report missed ones[^4] | A second callback follows one minute later. A notification also invites the person to open Sprout, which unblocks apps. |
 | Each list holds at most 50 apps[^6], and iOS drops a longer one without an error | Sprout refuses longer lists. It also reads the block back after setting it and reports a failure if iOS did not keep it. |
+| On one device, Instagram and Facebook opened despite a block on everything, after their own App Limit had been ignored that day. The cause is unconfirmed. Naming them blocked them. | Essentials Only has an Always block list, which names apps as well as blocking everything. |
 | Sprout cannot identify apps or categories | No Entertainment asks the person to choose categories such as Games once. |
 | A sticker opens an app directly only through a universal link[^5] | Phase 1 uses scanning inside the app, or a Shortcuts automation that opens Sprout. A link needs a web domain. |
 | A Shortcuts automation cannot prove which sticker was tapped | It can start a session. It is never accepted for leaving early. |

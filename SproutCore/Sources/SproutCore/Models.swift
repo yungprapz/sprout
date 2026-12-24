@@ -58,6 +58,9 @@ public struct Preferences: Codable, Equatable, Sendable {
     public var essentials: AppSelection?
     public var entertainment: AppSelection?
     public var custom: AppSelection?
+    /// Apps blocked by name in Essentials Only, for any iOS lets through the
+    /// general block.
+    public var alwaysBlocked: AppSelection?
 
     public init() {}
 
@@ -77,17 +80,30 @@ public struct Preferences: Codable, Equatable, Sendable {
             }
         }
     }
+
+    /// What to block with these choices. Throws if nothing was chosen.
+    func plan() throws -> RestrictionPlan {
+        guard let selection = self[selectionFor: mode], selection.itemCount > 0 else {
+            throw SproutError.nothingSelected
+        }
+        return RestrictionPlan(mode: mode, selection: selection,
+                               alwaysBlocked: mode == .essentialsOnly ? alwaysBlocked : nil,
+                               blockAppInstallation: blockAppInstallation)
+    }
 }
 
 /// Everything needed to enforce a session, frozen when the session starts.
 public struct RestrictionPlan: Codable, Equatable, Sendable {
     public var mode: RestrictionMode
     public var selection: AppSelection
+    public var alwaysBlocked: AppSelection?
     public var blockAppInstallation: Bool
 
-    public init(mode: RestrictionMode, selection: AppSelection, blockAppInstallation: Bool) {
+    public init(mode: RestrictionMode, selection: AppSelection, alwaysBlocked: AppSelection? = nil,
+                blockAppInstallation: Bool) {
         self.mode = mode
         self.selection = selection
+        self.alwaysBlocked = alwaysBlocked
         self.blockAppInstallation = blockAppInstallation
     }
 }

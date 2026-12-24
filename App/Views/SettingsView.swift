@@ -19,6 +19,12 @@ struct SettingsView: View {
                 SelectionButton(mode: preferences.mode).id(preferences.mode)
                 Toggle("Block new app installs", isOn: binding(\.blockAppInstallation))
             }
+            if preferences.mode == .essentialsOnly {
+                Section("Always block") {
+                    Text("If an app still opens when it should be blocked, add it here. Apps ticked in this list are blocked.")
+                    SelectionButton.alwaysBlocked
+                }
+            }
             Section("Check that it works") { BlockingTestView() }
             Section("Commitment") {
                 Picker("Level", selection: binding(\.commitment)) {

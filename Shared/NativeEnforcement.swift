@@ -43,17 +43,23 @@ struct NativeRestrictor: Restrictor {
     func apply(_ plan: RestrictionPlan) throws {
         let selection = try JSONDecoder().decode(FamilyActivitySelection.self, from: plan.selection.data)
         // Past this limit iOS drops the setting without an error.
-        let largest = [selection.applicationTokens.count, selection.webDomainTokens.count,
+        let always = try plan.alwaysBlocked.map { try JSONDecoder().decode(FamilyActivitySelection.self, from: $0.data) }
+        let largest = [always?.applicationTokens.count ?? 0, always?.webDomainTokens.count ?? 0, selection.applicationTokens.count, selection.webDomainTokens.count,
                        plan.mode == .essentialsOnly ? 0 : selection.categoryTokens.count].max() ?? 0
         guard largest <= SproutRules.maximumSelection else { throw NativeEnforcementError.tooMany(largest) }
         switch plan.mode {
         case .essentialsOnly:
+            // Some apps have been seen to open despite the general block, so
+            // these are also named. An app on both lists is blocked.
+            let named = always?.applicationTokens ?? []
+            let namedSites = always?.webDomainTokens ?? []
+            let allowed = selection.applicationTokens.subtracting(named)
             // An empty list would block everything, Messages included.
-            guard !selection.applicationTokens.isEmpty else { throw NativeEnforcementError.nothingSelected }
-            store.shield.applications = nil
-            store.shield.webDomains = nil
-            store.shield.applicationCategories = .all(except: selection.applicationTokens)
-            store.shield.webDomainCategories = .all(except: selection.webDomainTokens)
+            guard !allowed.isEmpty else { throw NativeEnforcementError.nothingSelected }
+            store.shield.applications = named.isEmpty ? nil : named
+            store.shield.webDomains = namedSites.isEmpty ? nil : namedSites
+            store.shield.applicationCategories = .all(except: allowed)
+            store.shield.webDomainCategories = .all(except: selection.webDomainTokens.subtracting(namedSites))
         case .noEntertainment, .custom:
             let categories = selection.categoryTokens
             store.shield.applications = selection.applicationTokens
@@ -66,8 +72,11 @@ struct NativeRestrictor: Restrictor {
         store.dateAndTime.requireAutomaticDateAndTime = true
 
         // iOS reports no failure, so read the block back before trusting it.
-        let isOn = store.shield.applicationCategories != nil
-            || !(store.shield.applications ?? []).isEmpty || !(store.shield.webDomains ?? []).isEmpty
+        let hasCategories = store.shield.applicationCategories != nil
+        let hasApps = !(store.shield.applications ?? []).isEmpty
+        let isOn = plan.mode == .essentialsOnly
+            ? hasCategories && (hasApps || (always?.applicationTokens ?? []).isEmpty)
+            : hasCategories || hasApps || !(store.shield.webDomains ?? []).isEmpty
         guard isOn else {
             throw NativeEnforcementError.notAccepted("\(report)\n\(Self.probe(selection.applicationTokens))")
         }

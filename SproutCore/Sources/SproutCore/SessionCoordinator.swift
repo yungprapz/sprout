@@ -90,13 +90,10 @@ public final class SessionCoordinator {
     public func beginRestrictionTest() throws {
         try store.transaction { tx in
             guard tx.state.activeSession == nil else { throw SproutError.lockedDuringSession }
-            let preferences = tx.state.preferences
-            guard let selection = preferences[selectionFor: preferences.mode], selection.itemCount > 0 else {
-                throw SproutError.nothingSelected
-            }
+            var plan = try tx.state.preferences.plan()
+            plan.blockAppInstallation = false
             do {
-                try restrictor.apply(RestrictionPlan(mode: preferences.mode, selection: selection,
-                                                     blockAppInstallation: false))
+                try restrictor.apply(plan)
             } catch {
                 restrictor.clear()
                 throw error

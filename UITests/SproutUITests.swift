@@ -52,6 +52,12 @@ final class SproutUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         tap("Settings")
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        tap("Add apps")
+        let toggle = app.switches["Social"].firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        tap("Done")
+        XCTAssertTrue(app.buttons["1 always blocked"].waitForExistence(timeout: 5))
         screenshot("7 Settings")
     }
 

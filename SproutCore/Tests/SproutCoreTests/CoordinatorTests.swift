@@ -78,6 +78,30 @@ final class CoordinatorTests: XCTestCase {
         XCTAssertNil(restrictor.applied)
     }
 
+    func testAlwaysBlockedAppsApplyOnlyToEssentialsOnly() throws {
+        let named = AppSelection(data: Data([2]), itemCount: 2)
+        try coordinator().update { state, _ in
+            var preferences = state.preferences
+            preferences.alwaysBlocked = named
+            preferences.custom = AppSelection(data: Data([3]), itemCount: 1)
+            try state.setPreferences(preferences)
+        }
+        try coordinator().beginRestrictionTest()
+        XCTAssertEqual(restrictor.applied?.alwaysBlocked, named)
+        try coordinator().update { state, _ in
+            var preferences = state.preferences
+            preferences.mode = .custom
+            try state.setPreferences(preferences)
+        }
+        try start(minutes: 30)
+        XCTAssertNil(restrictor.applied?.alwaysBlocked)
+    }
+
+    func testPlanSavedBeforeAlwaysBlockStillLoads() throws {
+        let old = Data(#"{"mode":"essentialsOnly","selection":{"data":"AQ==","itemCount":3},"blockAppInstallation":false}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(RestrictionPlan.self, from: old).alwaysBlocked)
+    }
+
     func testFailedRestrictionTestLeavesNothingBlocked() throws {
         restrictor.fails = true
         XCTAssertThrowsError(try coordinator().beginRestrictionTest())

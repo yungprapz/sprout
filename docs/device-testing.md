@@ -16,6 +16,7 @@ Nothing here can be checked in the Simulator. Use a development build, a 15 minu
 - [ ] Sprout opens during an Essentials Only session without being on the list. Apple documents that an app is exempt from its own block.
 - [ ] Phone calls and emergency calls work in every mode.
 - [ ] Messages, Camera and a banking app open when chosen as essentials.
+- [ ] An app on the Always block list is blocked in Essentials Only, including after Ignore Limit is chosen for it in Screen Time.
 - [ ] Choosing more than 50 essential apps is refused with a clear message.
 
 ## Trying to get around it
