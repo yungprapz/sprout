@@ -10,8 +10,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label(stats.currentStreak == 1 ? "1 day streak" : "\(stats.currentStreak) day streak",
-                              systemImage: "leaf.fill")
+                        Label("\(stats.currentStreak) day streak", systemImage: "leaf.fill")
                             .font(.title.bold())
                             .foregroundStyle(Palette.forest)
                         Text("Finish a session of 30 minutes or more to grow your streak.")
@@ -26,7 +25,7 @@ struct HomeView: View {
 
                     VStack(spacing: 14) {
                         row("Focused today", Format.words(stats.focusedToday))
-                        row("Longest streak", "\(stats.longestStreak) days")
+                        row("Longest streak", stats.longestStreak == 1 ? "1 day" : "\(stats.longestStreak) days")
                         row("Days without leaving early", "\(stats.daysWithoutEarlyExit)")
                         row("Sessions completed", "\(stats.completedSessions)")
                         row("Total focus time", Format.words(stats.totalFocused))

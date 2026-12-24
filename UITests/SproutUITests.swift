@@ -39,6 +39,9 @@ final class SproutUITests: XCTestCase {
         tap("Done")
         XCTAssertTrue(app.staticTexts["1 day streak"].waitForExistence(timeout: 5))
         screenshot("5 Home")
+        tap("Settings")
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        screenshot("7 Settings")
     }
 
     func testEarlyExit() {
@@ -51,10 +54,11 @@ final class SproutUITests: XCTestCase {
         reason.tap()
         reason.typeText("Picking someone up")
         tap("Continue")
-        XCTAssertTrue(app.staticTexts["You can close this screen and come back."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["You can close this screen and come back. Choose Keep going to stay in your session."]
+            .waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["End session"].exists)
         screenshot("6 Cooling off")
-        app.swipeDown(velocity: .fast)
+        tap("Close")
         tap("Skip ahead 5 minutes")
         tap("I need to leave early")
         tap("End session")

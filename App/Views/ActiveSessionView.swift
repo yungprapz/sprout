@@ -104,6 +104,7 @@ struct EarlyExitView: View {
             }
             .background(Palette.cream)
             .navigationTitle("Leaving early")
+            .toolbar { Button("Close") { dismiss() } }
         }
         // The session may finish, or the request may lapse, while this is open.
         .onChange(of: model.state.activeSession?.exitRequest == nil) { _, gone in if gone { dismiss() } }
@@ -128,7 +129,7 @@ struct EarlyExitView: View {
                 .disabled(reason.trimmingCharacters(in: .whitespacesAndNewlines).count < SproutRules.minimumReasonLength)
         case .coolingOff(let remaining):
             Text("Take a moment. You can decide in \(Format.countdown(remaining)).").font(.title3)
-            Text("You can close this screen and come back.")
+            Text("You can close this screen and come back. Choose Keep going to stay in your session.")
         case .readyToConfirm:
             Text("Would you still like to stop? What you have grown so far stays yours.").font(.title3)
             Button("End session") { model.confirmExit() }.buttonStyle(PrimaryButton())

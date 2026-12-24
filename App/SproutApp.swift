@@ -23,15 +23,15 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var model = model
-        content
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A stack, not a safe area inset, which would cover navigation bars.
+        VStack(spacing: 0) {
+            if model.services.mode == .simulated { SimulationBanner() }
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
             .background(Palette.cream.ignoresSafeArea())
             .foregroundStyle(Palette.charcoal)
             .fontDesign(.rounded)
             .tint(Palette.forest)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if model.services.mode == .simulated { SimulationBanner() }
-            }
             .alert("Sprout", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
                 Button("OK") {}
             } message: {
