@@ -20,7 +20,8 @@ enum Simulation {
                                              restrictor: SimulatedRestrictor(), scheduler: SimulatedScheduler(),
                                              clock: clock)
         return Services(mode: .simulated, coordinator: coordinator, clock: clock,
-                        scanner: SimulatedScanner(), authorizer: SimulatedAuthorizer())
+                        scanner: SimulatedScanner(), authorizer: SimulatedAuthorizer(),
+                        blockingReport: { "Simulated: nothing is blocked" })
     }
 }
 

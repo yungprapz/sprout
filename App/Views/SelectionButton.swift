@@ -9,11 +9,19 @@ struct SelectionButton: View {
     @Environment(AppModel.self) private var model
     @State private var isPresented = false
     @State private var selection = FamilyActivitySelection()
+    @State private var loaded = FamilyActivitySelection()
 
     private var count: Int { model.state.preferences[selectionFor: mode]?.itemCount ?? 0 }
 
+    /// Choosing a whole category allows every app in it, so the real number is
+    /// shown to make a surprise visible.
+    private var title: String {
+        if count == 0 { return "Choose apps" }
+        return mode == .essentialsOnly ? "\(count) apps allowed" : "\(count) chosen"
+    }
+
     var body: some View {
-        let button = Button(count == 0 ? "Choose apps" : "\(count) chosen", systemImage: "square.grid.2x2") {
+        let button = Button(title, systemImage: "square.grid.2x2") {
             if let data = model.state.preferences[selectionFor: mode]?.data,
                let saved = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data) {
                 selection = saved
@@ -22,6 +30,7 @@ struct SelectionButton: View {
                 // apps, because only individual apps can be exempted.
                 selection = FamilyActivitySelection(includeEntireCategory: mode == .essentialsOnly)
             }
+            loaded = selection
             isPresented = true
         }
         .buttonStyle(SecondaryButton())
@@ -31,7 +40,7 @@ struct SelectionButton: View {
         } else {
             button
                 .familyActivityPicker(isPresented: $isPresented, selection: $selection)
-                .onChange(of: selection) { _, new in if isPresented { save(new) } }
+                .onChange(of: selection) { _, new in if new != loaded { save(new) } }
         }
     }
 

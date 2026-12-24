@@ -19,6 +19,7 @@ struct SettingsView: View {
                 SelectionButton(mode: preferences.mode).id(preferences.mode)
                 Toggle("Block new app installs", isOn: binding(\.blockAppInstallation))
             }
+            Section("Check that it works") { BlockingTestView() }
             Section("Commitment") {
                 Picker("Level", selection: binding(\.commitment)) {
                     ForEach(CommitmentLevel.allCases.filter(\.isAvailable), id: \.self) { Text($0.title).tag($0) }

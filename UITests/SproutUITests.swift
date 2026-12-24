@@ -108,10 +108,12 @@ final class SproutUITests: XCTestCase {
             toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
         }
         tap("Done")
-        XCTAssertTrue(app.buttons["2 chosen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["2 apps allowed"].waitForExistence(timeout: 5))
         tap("Continue")
         tap("Test sticker")
         XCTAssertTrue(app.buttons["Sticker works"].waitForExistence(timeout: 5))
+        tap("Test blocking")
+        XCTAssertTrue(app.staticTexts["Blocking is on"].waitForExistence(timeout: 5))
         screenshot("1b Setup")
         tap("Finish setup")
         XCTAssertTrue(app.buttons["Tap your sticker"].waitForExistence(timeout: 5))

@@ -46,7 +46,7 @@ struct OnboardingView: View {
             heading(model.state.tags.isEmpty ? "Pair your sticker" : "Sticker paired",
                     model.state.tags.isEmpty ? "Hold it against the top of your iPhone." : "Keep it somewhere you like to be without your phone, such as the kitchen or by your bed.")
         case .essentials:
-            heading("What should always work?", "Start with Phone and Messages. Then add maps, banking, health and sign-in code apps. Include Sprout if you see it.")
+            heading("What should always work?", "Start with Phone and Messages. Then add maps, banking, health and sign-in code apps. Pick apps one by one, because choosing a category allows everything in it.")
             SelectionButton(mode: .essentialsOnly)
         case .test:
             heading("One quick check", "Make sure your sticker and blocking both work.")
@@ -55,10 +55,7 @@ struct OnboardingView: View {
             }
             .buttonStyle(SecondaryButton())
             .disabled(model.isScanning)
-            Button("Test blocking", systemImage: "leaf") { Task { await model.testBlocking() } }
-                .buttonStyle(SecondaryButton())
-            Text("After Test blocking, leave Sprout and open an app that is not on your list. Blocking stops when you come back.")
-                .font(.callout)
+            BlockingTestView()
         }
     }
 

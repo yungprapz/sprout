@@ -58,6 +58,24 @@ struct NativeRestrictor: Restrictor {
     }
 
     func clear() { store.clearAllSettings() }
+
+    /// What iOS says is in force, read back rather than assumed.
+    var report: String {
+        let categories: String
+        switch store.shield.applicationCategories {
+        case .all(let except)?: categories = "all except \(except.count) apps"
+        case .specific(let chosen, let except)?: categories = "\(chosen.count) categories except \(except.count) apps"
+        case ShieldSettings.ActivityCategoryPolicy.none?: categories = "explicitly none"
+        case nil: categories = "not set"
+        @unknown default: categories = "unknown"
+        }
+        return """
+            Screen Time access: \(AuthorizationCenter.shared.authorizationStatus)
+            Blocked categories: \(categories)
+            Blocked apps: \(store.shield.applications?.count ?? 0)
+            App deletion blocked: \(store.application.denyAppRemoval == true ? "yes" : "no")
+            """
+    }
 }
 
 struct NativeEndScheduler: EndScheduler {

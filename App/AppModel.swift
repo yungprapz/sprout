@@ -2,6 +2,12 @@ import Foundation
 import Observation
 import SproutCore
 
+enum BlockingTest: Equatable {
+    case idle
+    case running(report: String)
+    case finished(report: String)
+}
+
 @MainActor
 @Observable
 final class AppModel {
@@ -11,6 +17,7 @@ final class AppModel {
     /// Restrictions should be on but are not.
     private(set) var enforcementProblem: String?
     private(set) var completedRecord: SessionRecord?
+    private(set) var blockingTest = BlockingTest.idle
     var startPermit: StartPermit?
     var message: String?
 
@@ -26,6 +33,14 @@ final class AppModel {
     var stats: FocusStats { FocusStats(history: state.history, now: now.wall) }
 
     // MARK: Keeping up to date
+
+    /// Called when the app opens or returns from the background. A system
+    /// prompt or Control Center does not count, so neither ends a test.
+    func returnedToForeground() {
+        let report = services.blockingReport()
+        refresh()
+        if case .running = blockingTest { blockingTest = .finished(report: report) }
+    }
 
     /// Finishes elapsed sessions and repairs restrictions.
     func refresh() {
@@ -99,11 +114,12 @@ final class AppModel {
         return matches
     }
 
-    /// Blocks for real until the app next comes to the foreground.
+    /// Blocks for real until the person leaves Sprout and comes back.
     func testBlocking() async {
         do {
             try await services.authorizer.request()
             try services.coordinator.beginRestrictionTest()
+            blockingTest = .running(report: services.blockingReport())
         } catch {
             report(error)
         }

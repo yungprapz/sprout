@@ -20,6 +20,8 @@ struct SproutApp: App {
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
+    /// True at launch and after being in the background.
+    @State private var isReturning = true
 
     var body: some View {
         @Bindable var model = model
@@ -38,7 +40,11 @@ struct RootView: View {
                 Text(model.message ?? "")
             }
             .onChange(of: scenePhase, initial: true) { _, phase in
-                if phase == .active { model.refresh() }
+                if phase == .background { isReturning = true }
+                if phase == .active, isReturning {
+                    isReturning = false
+                    model.returnedToForeground()
+                }
             }
             .onChange(of: ShortcutInbox.shared.tapCount, initial: true) { _, count in
                 if count > 0 {

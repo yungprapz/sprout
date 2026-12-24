@@ -40,12 +40,15 @@ struct Services {
     let clock: SproutClock
     let scanner: TagScanner
     let authorizer: ScreenTimeAuthorizer
+    /// A plain description of the blocking in force, for troubleshooting.
+    let blockingReport: () -> String
 
     static func make() throws -> Services {
         switch RuntimeMode.current {
         case .native:
             return Services(mode: .native, coordinator: try NativeEnforcement.makeCoordinator(), clock: SystemClock(),
-                            scanner: NFCTagScanner(), authorizer: NativeAuthorizer())
+                            scanner: NFCTagScanner(), authorizer: NativeAuthorizer(),
+                            blockingReport: { NativeRestrictor().report })
         case .simulated:
             return try Simulation.makeServices()
         }
