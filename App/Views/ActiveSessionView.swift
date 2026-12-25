@@ -79,6 +79,7 @@ struct ActiveSessionView: View {
     private var simulationControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Simulation controls").font(.headline)
+            Text("Lock Screen countdown \(SessionCountdown.status)").font(.footnote).accessibilityIdentifier("countdownStatus")
             Button("Skip ahead 5 minutes") {
                 SimulatedClock.advance(5 * 60)
                 model.refresh()

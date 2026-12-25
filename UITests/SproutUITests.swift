@@ -108,6 +108,8 @@ final class SproutUITests: XCTestCase {
     func testLockScreenCountdown() {
         onboard()
         startSession()
+        let status = app.staticTexts["countdownStatus"].label
+        XCTAssertTrue(status.hasSuffix("started") || status.hasSuffix("showing"), status)
         XCUIDevice.shared.press(.home)
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         system.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))

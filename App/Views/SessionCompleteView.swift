@@ -63,7 +63,7 @@ struct SessionCompleteView: View {
 
     /// Soft light behind the flower as it opens.
     private var glow: some View {
-        RadialGradient(colors: [.white.opacity(0.85), .white.opacity(0)], center: .center, startRadius: 0, endRadius: 190)
+        RadialGradient(colors: [.white.opacity(0.7), .white.opacity(0)], center: .center, startRadius: 0, endRadius: 190)
             .frame(width: 380, height: 380)
             .scaleEffect(growth)
             .opacity(growth == 1 ? 1 : 0)
