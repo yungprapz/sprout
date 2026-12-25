@@ -32,6 +32,20 @@ struct SettingsView: View {
                 }
                 Text(preferences.commitment.startNote)
             }
+            Section("Daily reminder") {
+                Toggle("Remind me every day", isOn: Binding(
+                    get: { preferences.reminderMinute != nil },
+                    set: { isOn in Task { await model.setReminder(isOn ? DailyReminder.defaultMinute : nil) } }))
+                if let minute = preferences.reminderMinute {
+                    DatePicker("Time", selection: Binding(
+                        get: { Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: .now) ?? .now },
+                        set: { date in
+                            let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                            model.updatePreferences { $0.reminderMinute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0) }
+                        }), displayedComponents: .hourAndMinute)
+                    Text("Tap the notification to start a session. Sprout stays quiet on days you have already finished one.")
+                }
+            }
             Section("Stickers") {
                 ForEach(model.state.tags) { tag in
                     LabeledContent(tag.name, value: String(tag.id.suffix(4)))

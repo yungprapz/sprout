@@ -79,8 +79,9 @@ extension NFCTagScanner: NFCTagReaderSessionDelegate {
 enum CompletionReminder {
     private static let identifier = "sprout.complete"
 
-    static func requestPermission() async {
-        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+    @discardableResult
+    static func requestPermission() async -> Bool {
+        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
     static func schedule(after seconds: TimeInterval) {

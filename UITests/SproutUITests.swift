@@ -106,6 +106,17 @@ final class SproutUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Your week"].waitForExistence(timeout: 5))
     }
 
+    func testDailyReminder() {
+        onboard()
+        tap("Settings")
+        let toggle = app.switches["Remind me every day"].firstMatch
+        for _ in 0..<5 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 10))
+        app.swipeUp()
+        screenshot("7b Reminder")
+    }
+
     func testEmergencyRelease() {
         onboard()
         startSession()

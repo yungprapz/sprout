@@ -61,6 +61,8 @@ public struct Preferences: Codable, Equatable, Sendable {
     /// Apps blocked by name in Essentials Only, for any iOS lets through the
     /// general block.
     public var alwaysBlocked: AppSelection?
+    /// Minutes after midnight for the daily reminder, or `nil` for none.
+    public var reminderMinute: Int?
 
     public init() {}
 

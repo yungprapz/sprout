@@ -1,8 +1,11 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct SproutApp: App {
     @State private var launch = Result { try Services.make() }.map(AppModel.init(services:))
+
+    init() { UNUserNotificationCenter.current().delegate = NotificationTaps.shared }
 
     var body: some Scene {
         WindowGroup {

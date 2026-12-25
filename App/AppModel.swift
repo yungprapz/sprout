@@ -74,6 +74,7 @@ final class AppModel {
         now = services.clock.now()
         if new.activeSession != nil { startPermit = nil }
         SessionCountdown.sync(new.activeSession, now: now)
+        DailyInvitation.sync(new, now: now)
         if let last = new.history.last, last.outcome == .completed,
            UserDefaults.standard.string(forKey: acknowledgedKey) != last.id.uuidString {
             completedRecord = last
@@ -134,6 +135,14 @@ final class AppModel {
         var preferences = state.preferences
         change(&preferences)
         perform { state, _ in try state.setPreferences(preferences) }
+    }
+
+    func setReminder(_ minute: Int?) async {
+        if minute != nil, await !CompletionReminder.requestPermission() {
+            message = "Notifications are off for Sprout. Turn them on in the Settings app, under Notifications, then try again."
+            return
+        }
+        updatePreferences { $0.reminderMinute = minute }
     }
 
     func finishOnboarding() {

@@ -26,6 +26,11 @@ Nothing here can be checked in the Simulator. Use a development build, a 15 minu
 - [ ] It turns into the finished flower at the end with Sprout closed.
 - [ ] Swiping it away does not end the session, and it does not come back.
 
+## Daily reminder
+
+- [ ] Set for a few minutes ahead, it arrives with Sprout closed, and tapping it opens the screen for choosing a length.
+- [ ] It does not arrive during a session or on a day with a finished one.
+
 ## Trying to get around it
 
 - [ ] Force-quitting Sprout leaves apps blocked.
