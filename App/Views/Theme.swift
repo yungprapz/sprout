@@ -1,28 +1,6 @@
 import SproutCore
 import SwiftUI
 
-enum Palette {
-    static let sage = Color(hex: 0xA8B59A)
-    static let cream = Color(hex: 0xF8F5EF)
-    static let forest = Color(hex: 0x344C40)
-    static let butter = Color(hex: 0xF1DCA2)
-    static let rose = Color(hex: 0xD5ABA4)
-    static let terracotta = Color(hex: 0xC98268)
-    static let charcoal = Color(hex: 0x393A38)
-}
-
-extension Color {
-    init(hex: UInt32) {
-        self.init(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255,
-                  blue: Double(hex & 0xFF) / 255)
-    }
-}
-
-extension Font {
-    static let display = Font.system(.largeTitle, design: .rounded, weight: .heavy)
-    static let heading = Font.system(.title2, design: .rounded, weight: .bold)
-}
-
 struct PrimaryButton: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
@@ -81,7 +59,7 @@ extension View {
     func skyBackdrop() -> some View {
         background {
             VStack(spacing: 0) {
-                Sky.top
+                Sky().top
                 Palette.cream
             }
             .ignoresSafeArea()

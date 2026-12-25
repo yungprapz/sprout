@@ -44,8 +44,17 @@ final class SproutUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         screenshot("4 Complete")
         tap("Add to my garden")
-        XCTAssertTrue(app.staticTexts["1 day streak"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["1 day streak"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 2)
         screenshot("5 Home")
+        tap("1 day streak")
+        XCTAssertTrue(app.staticTexts["Today"].waitForExistence(timeout: 5))
+        screenshot("5b Week")
+        tap("1 day streak")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Daisy'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["30 minutes for family"].waitForExistence(timeout: 5))
+        screenshot("5c Plant")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
         tap("Progress")
         XCTAssertTrue(app.navigationBars["Progress"].waitForExistence(timeout: 5))
         screenshot("8 Progress")
@@ -79,7 +88,7 @@ final class SproutUITests: XCTestCase {
         tap("Skip ahead 5 minutes")
         tap("Leave early")
         tap("End session")
-        XCTAssertTrue(app.staticTexts["Your week"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Your week"].waitForExistence(timeout: 5))
     }
 
     func testEmergencyRelease() {
@@ -92,7 +101,23 @@ final class SproutUITests: XCTestCase {
         word.tap()
         word.typeText("RELEASE")
         tap("Unblock everything")
-        XCTAssertTrue(app.staticTexts["Your week"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Your week"].waitForExistence(timeout: 5))
+    }
+
+    /// The countdown must appear outside the app. The screenshot shows how.
+    func testLockScreenCountdown() {
+        onboard()
+        startSession()
+        XCUIDevice.shared.press(.home)
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        system.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
+            .press(forDuration: 0.1, thenDragTo: system.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
+        let isShown = system.staticTexts["Time for family"].waitForExistence(timeout: 10)
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "9 Lock Screen"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertTrue(isShown)
     }
 
     // MARK: Steps

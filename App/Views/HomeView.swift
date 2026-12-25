@@ -3,30 +3,29 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showsWeek = false
 
     var body: some View {
         let stats = model.stats
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 0) {
-                    GardenView(plants: model.state.garden)
-                        .containerRelativeFrame(.vertical) { height, _ in max(330, height * 0.6) }
+            ZStack(alignment: .bottom) {
+                VStack(spacing: -28) {
+                    LivingGarden(sessions: model.state.completedSessions, newPlantID: Binding(
+                        get: { model.newPlantID }, set: { model.newPlantID = $0 }))
                         .overlay(alignment: .top) { header(stats) }
-                    VStack(spacing: 16) {
-                        week(stats)
-                        if let next = Milestone.next(stats) { MilestoneRow(milestone: next, stats: stats).card() }
-                    }
-                    .padding(20)
+                    // Holds the space the closed panel covers, so opening it
+                    // slides over the garden instead of squashing it.
+                    panel(stats, isOpen: false).hidden()
                 }
-                .background(Palette.cream)
+                panel(stats, isOpen: showsWeek)
             }
-            .skyBackdrop()
-            .bottomBar {
-                Button { Task { await model.tapSticker() } } label: {
-                    Label("Tap your sticker", systemImage: "wave.3.right")
+            .background {
+                VStack(spacing: 0) {
+                    Sky().top
+                    Palette.cream
                 }
-                .buttonStyle(PrimaryButton())
-                .disabled(model.isScanning)
+                .ignoresSafeArea()
             }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: Binding(get: { model.startPermit != nil }, set: { if !$0 { model.startPermit = nil } })) {
@@ -35,10 +34,68 @@ struct HomeView: View {
         }
     }
 
+    /// The main action, with the week a pull or a tap away.
+    private func panel(_ stats: FocusStats, isOpen: Bool) -> some View {
+        VStack(spacing: 14) {
+            Button { toggle(!showsWeek) } label: {
+                VStack(spacing: 10) {
+                    Capsule().fill(Palette.sage.opacity(0.6)).frame(width: 40, height: 5)
+                    HStack {
+                        Text(title(stats)).font(.heading)
+                        Spacer()
+                        Image(systemName: "chevron.up").fontWeight(.bold).rotationEffect(.degrees(isOpen ? 180 : 0))
+                    }
+                    .foregroundStyle(Palette.forest)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(title(stats))
+            .accessibilityHint(isOpen ? "Hides your week" : "Shows your week")
+            if isOpen {
+                // Scrolls only when large text needs more room than there is.
+                ViewThatFits(in: .vertical) {
+                    details(stats)
+                    ScrollView { details(stats) }
+                }
+                .transition(.opacity)
+            }
+            Button { Task { await model.tapSticker() } } label: {
+                Label("Tap your sticker", systemImage: "wave.3.right")
+            }
+            .buttonStyle(PrimaryButton())
+            .disabled(model.isScanning)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 10)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity)
+        .background(Palette.cream, in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
+        .gesture(DragGesture(minimumDistance: 20).onEnded { drag in
+            if abs(drag.translation.height) > 30 { toggle(drag.translation.height < 0) }
+        })
+    }
+
+    private func details(_ stats: FocusStats) -> some View {
+        VStack(spacing: 20) {
+            WeekRow(days: DayMark.week(history: model.state.history, now: model.now.wall))
+            if let next = Milestone.next(stats) { MilestoneRow(milestone: next, stats: stats) }
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func toggle(_ open: Bool) {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.15)) { showsWeek = open }
+    }
+
+    private func title(_ stats: FocusStats) -> String {
+        stats.currentStreak > 0 ? "\(stats.currentStreak) day streak" : "Your week"
+    }
+
     private func header(_ stats: FocusStats) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(Sky.greeting).font(.display).foregroundStyle(Palette.forest)
+                Text(Sky().greeting).font(.display).foregroundStyle(Palette.forest)
                 Text(encouragement(stats)).font(.body.weight(.medium)).foregroundStyle(Palette.forest)
             }
             Spacer(minLength: 12)
@@ -62,14 +119,6 @@ struct HomeView: View {
         if stats.completedSessions == 0 { return "Your first plant is one session away." }
         if stats.currentStreak > 0 { return "30 minutes today keeps your streak growing." }
         return "30 minutes today starts a fresh streak."
-    }
-
-    private func week(_ stats: FocusStats) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(stats.currentStreak > 0 ? "\(stats.currentStreak) day streak" : "Your week").font(.heading).foregroundStyle(Palette.forest)
-            WeekRow(days: DayMark.week(history: model.state.history, now: model.now.wall))
-        }
-        .card()
     }
 }
 

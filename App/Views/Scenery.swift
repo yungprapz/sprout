@@ -6,52 +6,10 @@ enum Motion {
     static let isStill = ProcessInfo.processInfo.arguments.contains("-stillImages")
 }
 
-extension GraphicsContext {
-    func draw(_ drawing: Drawing, at origin: CGPoint = .zero, scale: CGFloat = 1) {
-        func map(_ p: Drawing.Point) -> CGPoint { CGPoint(x: origin.x + p.x * scale, y: origin.y + p.y * scale) }
-        for shape in drawing.shapes {
-            let path = Path { path in
-                for segment in shape.segments {
-                    switch segment {
-                    case .move(let p): path.move(to: map(p))
-                    case .line(let p): path.addLine(to: map(p))
-                    case .quad(let p, let control): path.addQuadCurve(to: map(p), control: map(control))
-                    case .close: path.closeSubpath()
-                    }
-                }
-            }
-            if let width = shape.strokeWidth {
-                stroke(path, with: .color(Color(hex: shape.color)), style: StrokeStyle(lineWidth: width * scale, lineCap: .round))
-            } else {
-                fill(path, with: .color(Color(hex: shape.color)))
-            }
-        }
-    }
-}
-
-/// One plant, standing on the bottom edge of its frame. Growth animates.
-struct PlantView: View, Animatable {
-    let plant: Plant
-    var growth: Double
-
-    var animatableData: Double {
-        get { growth }
-        set { growth = newValue }
-    }
-
-    var body: some View {
-        Canvas { context, size in
-            // Drawings reach about 0.5 either side and 1.12 up.
-            let scale = min(size.height / 1.16, size.width / 1.06)
-            context.draw(plant.drawing(growth: growth), at: CGPoint(x: size.width / 2, y: size.height - scale * 0.03), scale: scale)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// A gentle lean from side to side, as if in a light breeze.
 struct Breeze: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var delay = 0.0
     @State private var leansRight = false
 
     func body(content: Content) -> some View {
@@ -59,45 +17,66 @@ struct Breeze: ViewModifier {
             .rotationEffect(.degrees(leansRight ? 1.6 : -1.6), anchor: .bottom)
             .onAppear {
                 guard !reduceMotion, !Motion.isStill else { return }
-                withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: true)) { leansRight = true }
+                withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: true).delay(delay)) { leansRight = true }
             }
     }
 }
 
-struct GardenView: View {
-    var plants: [Plant] = []
+/// The time and season the garden is drawn in.
+struct Sky {
+    let hour: Double
+    let season: Season
 
-    var body: some View {
-        Canvas { context, size in
-            context.draw(GardenScene.drawing(plants: plants, width: size.width, height: size.height))
+    init(date: Date = Date()) {
+        let parts = Calendar.current.dateComponents([.hour, .minute, .month], from: date)
+        hour = Double(parts.hour ?? 12) + Double(parts.minute ?? 0) / 60
+        season = Season(month: parts.month ?? 6, isSouthern: Self.southern.contains(Locale.current.region?.identifier ?? ""))
+    }
+
+    private static let southern: Set = ["AR", "AU", "BO", "BR", "BW", "CL", "LS", "MG", "MU", "MZ", "NA", "NZ", "PE", "PY", "SZ", "UY", "ZA", "ZM", "ZW"]
+
+    var phase: DayPhase { DayPhase(hour: hour) }
+
+    /// Every version is light enough for dark text.
+    var top: Color {
+        switch phase {
+        case .dawn: return Color(hex: 0xF7DDCB)
+        case .day: return Color(hex: 0xBFDCE6)
+        case .dusk: return Color(hex: 0xEFC9B4)
+        case .night: return Color(hex: 0xB4BDDC)
         }
-        .background(Sky.gradient)
-        .accessibilityElement()
-        .accessibilityLabel(plants.isEmpty ? "An empty garden, ready for its first plant" : "Your garden, with \(plants.count) plants")
-    }
-}
-
-/// Follows the time of day. Every version is light enough for dark text.
-enum Sky {
-    static var top: Color {
-        switch Calendar.current.component(.hour, from: Date()) {
-        case 5..<10: return Color(hex: 0xF7DDCB)
-        case 10..<17: return Color(hex: 0xC9DED9)
-        case 17..<21: return Color(hex: 0xEFC9B4)
-        default: return Color(hex: 0xC5CBE0)
-        }
     }
 
-    static var gradient: LinearGradient {
-        LinearGradient(colors: [top, Color(hex: 0xFAF0DA)], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.6))
+    var gradient: LinearGradient {
+        LinearGradient(colors: [top, phase == .night ? Color(hex: 0xE6E1EC) : Color(hex: 0xFAF0DA)],
+                       startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.6))
     }
 
-    static var greeting: String {
-        switch Calendar.current.component(.hour, from: Date()) {
+    var greeting: String {
+        switch hour {
         case 5..<12: return "Good morning"
         case 12..<17: return "Good afternoon"
         default: return "Good evening"
         }
+    }
+}
+
+/// The hills, with any plants given. A picture only: see `LivingGarden`.
+struct GardenView: View {
+    var plants: [Plant] = []
+
+    var body: some View {
+        let sky = Sky()
+        Canvas { context, size in
+            let places = GardenScene.placements(plants: plants, width: size.width, height: size.height)
+            context.draw(GardenScene.landscape(placements: places, hour: sky.hour, season: sky.season,
+                                               width: size.width, height: size.height))
+            for place in places {
+                context.draw(place.plant.drawing(growth: 1), at: CGPoint(x: place.origin.x, y: place.origin.y), scale: place.size)
+            }
+        }
+        .background(sky.gradient)
+        .accessibilityHidden(true)
     }
 }
 

@@ -40,6 +40,37 @@ final class GardenTests: XCTestCase {
         }
     }
 
+    func testPlantsKeepTheirPlaceAsTheGardenGrows() {
+        func spots(_ count: Int) -> [Int: Drawing.Point] {
+            let places = GardenScene.placements(plants: Array(repeating: .daisy, count: count), width: 390, height: 600)
+            return Dictionary(uniqueKeysWithValues: places.map { ($0.index, $0.origin) })
+        }
+        XCTAssertEqual(spots(0), [:])
+        let before = spots(12), after = spots(15)
+        XCTAssertEqual(after.count, GardenScene.capacity)
+        XCTAssertEqual(after.keys.min(), 3)
+        for index in 3..<12 { XCTAssertEqual(before[index], after[index]) }
+    }
+
+    func testSeasonsAndDayPhases() {
+        XCTAssertEqual((1...12).map { Season(month: $0) }.filter { $0 == .winter }.count, 3)
+        XCTAssertEqual(Season(month: 12), .winter)
+        XCTAssertEqual(Season(month: 12, isSouthern: true), .summer)
+        XCTAssertEqual(Season(month: 6, isSouthern: true), .winter)
+        XCTAssertEqual([2, 6, 12, 19, 23].map { DayPhase(hour: $0) }, [.night, .dawn, .day, .dusk, .night])
+    }
+
+    func testVisitorsArriveAsTheGardenFills() {
+        func shapes(_ count: Int, _ season: Season, _ phase: DayPhase = .day) -> Int {
+            GardenScene.ambience(plantCount: count, season: season, phase: phase, time: 3, width: 390, height: 600).shapes.count
+        }
+        XCTAssertEqual(shapes(2, .summer), 0)
+        XCTAssertLessThan(shapes(3, .summer), shapes(6, .summer))
+        XCTAssertLessThan(shapes(6, .summer), shapes(10, .summer))
+        XCTAssertEqual(shapes(10, .summer, .night), 0)
+        XCTAssertLessThan(shapes(2, .winter), shapes(3, .winter))
+    }
+
     func testMilestonesStayEarnedAfterAStreakEnds() {
         let history = sessions(3)
         XCTAssertTrue(Milestone.onARoll.isEarned(stats(history)))

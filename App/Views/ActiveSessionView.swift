@@ -56,7 +56,7 @@ struct ActiveSessionView: View {
                 .containerRelativeFrame(.vertical) { height, _ in height * 0.44 }
                 .padding(.bottom, 24)
             VStack(spacing: 2) {
-                Text(session.intention.map { "Time for \($0.lowercased())" } ?? "Your \(session.plant.name) is growing")
+                Text(session.title)
                     .font(.title3.weight(.semibold))
                     .accessibilityIdentifier("sessionTitle")
                 Text(Format.countdown(remaining))
@@ -81,7 +81,7 @@ struct ActiveSessionView: View {
             Text("Simulation controls").font(.headline)
             Button("Skip ahead 5 minutes") {
                 SimulatedClock.advance(5 * 60)
-                model.tick()
+                model.refresh()
             }
             Button("Tap sticker") { Task { await model.tapSticker() } }.disabled(model.isScanning)
             Button("Preview blocked app") { showsShieldPreview = true }
@@ -92,6 +92,8 @@ struct ActiveSessionView: View {
 }
 
 extension FocusSession {
+    var title: String { intention.map { "Time for \($0.lowercased())" } ?? "Your \(plant.name) is growing" }
+
     var plant: Plant { Plant(duration: duration) }
 
     /// Starts as a visible seedling and holds back full bloom for the end.

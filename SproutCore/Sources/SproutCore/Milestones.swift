@@ -85,7 +85,11 @@ public struct DayMark: Equatable, Identifiable, Sendable {
 extension SproutState {
     /// One plant for each completed session, oldest first. Leaving early never
     /// removes one.
-    public var garden: [Plant] {
-        history.filter { $0.outcome == .completed }.map { Plant(duration: $0.plannedDuration) }
-    }
+    public var garden: [Plant] { completedSessions.map(\.plant) }
+
+    public var completedSessions: [SessionRecord] { history.filter { $0.outcome == .completed } }
+}
+
+extension SessionRecord {
+    public var plant: Plant { Plant(duration: plannedDuration) }
 }

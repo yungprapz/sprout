@@ -18,6 +18,8 @@ final class AppModel {
     private(set) var enforcementProblem: String?
     private(set) var completedRecord: SessionRecord?
     private(set) var blockingTest = BlockingTest.idle
+    /// The plant that has just been added, until it settles into the garden.
+    var newPlantID: UUID?
     var startPermit: StartPermit?
     var message: String?
 
@@ -71,6 +73,7 @@ final class AppModel {
         state = new
         now = services.clock.now()
         if new.activeSession != nil { startPermit = nil }
+        SessionCountdown.sync(new.activeSession, now: now)
         if let last = new.history.last, last.outcome == .completed,
            UserDefaults.standard.string(forKey: acknowledgedKey) != last.id.uuidString {
             completedRecord = last
@@ -79,6 +82,7 @@ final class AppModel {
 
     func acknowledgeCompletion() {
         UserDefaults.standard.set(completedRecord?.id.uuidString, forKey: acknowledgedKey)
+        newPlantID = completedRecord?.id
         completedRecord = nil
     }
 

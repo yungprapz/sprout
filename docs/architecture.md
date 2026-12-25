@@ -45,6 +45,7 @@ Emergency release needs no sticker and no wait, only typing one word. It is reco
 | Sprout cannot identify apps or categories | No Entertainment asks the person to choose categories such as Games once. |
 | A sticker opens an app directly only through a universal link[^5] | Phase 1 uses scanning inside the app, or a Shortcuts automation that opens Sprout. A link needs a web domain. |
 | A Shortcuts automation cannot prove which sticker was tapped | It can start a session. It is never accepted for leaving early. |
+| A Lock Screen countdown runs without Sprout, but its plant is redrawn only when Sprout updates it. It lasts at most 8 hours, then stays still on the Lock Screen for up to 4 more[^7] | The time and progress bar move by themselves. At the end the content goes stale, which shows the finished flower. It clears when Sprout is next opened, and blocking never depends on it. |
 | Blocking an app does not reliably block its website | Choosing a category also blocks its websites. Essentials Only blocks all websites except chosen ones. |
 
 Sprout also asks iOS to prevent app deletion during a session, which covers Sprout itself.
@@ -55,3 +56,4 @@ Sprout also asks iOS to prevent app deletion during a session, which covers Spro
 [^4]: [intervalDidEnd not firing for non-repeating timed unlock](https://developer.apple.com/forums/thread/820956), Apple Developer Forums. This is an unconfirmed developer report.
 [^5]: [Adding support for background tag reading](https://developer.apple.com/documentation/corenfc/adding-support-for-background-tag-reading), Apple.
 [^6]: [applicationCategories](https://developer.apple.com/documentation/managedsettings/shieldsettings/applicationcategories-swift.property), Apple. The limit is documented. The silent failure was seen on a device.
+[^7]: [Displaying live data with Live Activities](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities), Apple.
