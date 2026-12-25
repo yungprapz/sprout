@@ -19,19 +19,23 @@ jobs:
       - run: xcodegen generate
       - name: Test on the newest available iPhone simulator
         run: |
-          udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | endswith("Pro"))] | last | .udid')
+          xcrun simctl bootstatus "$udid" -b; echo "UDID=$udid" >> $GITHUB_ENV
           xcodebuild test -project Sprout.xcodeproj -scheme Sprout -destination "id=$udid" \
             -only-testing:SproutUITests/SproutUITests/testLockScreenCountdown -only-testing:SproutUITests/SproutUITests/testCoreJourney \
             -resultBundlePath Results.xcresult -quiet
       - if: always()
         run: |
           xcrun simctl list devices booted
-          xcrun simctl spawn booted log show --last 6m --style compact --predicate 'process == "liveactivitiesd" OR process == "chronod" OR subsystem == "sprout" OR subsystem CONTAINS "activitykit"' > live.log 2>&1 || true
-          grep -iE "sprout" live.log | cut -c1-400 | tail -80
+          xcrun simctl spawn $UDID log show --last 12m --info --style compact --predicate 'process == "liveactivitiesd" OR process == "chronod" OR process == "SproutWidgets" OR (eventMessage CONTAINS[c] "sprout" AND process == "SpringBoard") OR subsystem == "sprout" OR subsystem CONTAINS "activitykit"' > live.log 2>&1 || true
+          cp live.log live-full.txt; wc -l live.log; ls $(find ~/Library/Developer/Xcode/DerivedData -name Sprout.app -path "*Debug-iphonesimulator*" | head -1)/PlugIns
+          ls ~/Library/Logs/DiagnosticReports | tail; grep -iE "sprout" live.log | cut -c1-400 | tail -80
       - if: always()
         run: xcrun xcresulttool export attachments --path Results.xcresult --output-path screenshots
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
-          path: screenshots
+          path: |
+            screenshots
+            live-full.txt

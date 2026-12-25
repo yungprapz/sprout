@@ -112,6 +112,11 @@ final class SproutUITests: XCTestCase {
         let status = app.staticTexts["countdownStatus"].label
         XCTAssertTrue(status.hasSuffix("started") || status.hasSuffix("showing"), status)
         XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 6)
+        let home = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        home.name = "8b Island"
+        home.lifetime = .keepAlways
+        add(home)
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         system.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
             .press(forDuration: 0.1, thenDragTo: system.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
