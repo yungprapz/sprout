@@ -14,14 +14,14 @@ struct SessionActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SessionActivityAttributes.self) { context in
             LockScreenCountdown(context: context)
-                .activityBackgroundTint(Palette.cream)
+                .activityBackgroundTint(LockScreenCountdown.background)
                 .activitySystemActionForegroundColor(Palette.forest)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { plant(context).frame(width: 52, height: 56) }
                 DynamicIslandExpandedRegion(.trailing) {
                     if !context.isStale {
-                        Countdown(state: context.state).font(.system(.title, design: .rounded, weight: .heavy)).frame(width: 110)
+                        Countdown(state: context.state, font: .system(.title, design: .rounded, weight: .heavy)).frame(width: 110)
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -37,7 +37,7 @@ struct SessionActivityWidget: Widget {
                 if context.isStale {
                     Image(systemName: "checkmark").foregroundStyle(Palette.butter)
                 } else {
-                    Countdown(state: context.state).font(.system(.caption, design: .rounded, weight: .bold)).frame(width: 52)
+                    Countdown(state: context.state, font: .system(.caption, design: .rounded, weight: .bold)).frame(width: 52)
                 }
             } minimal: {
                 plant(context).frame(width: 22, height: 22)
@@ -53,6 +53,9 @@ struct SessionActivityWidget: Widget {
 }
 
 private struct LockScreenCountdown: View {
+    /// Dark enough for white petals and light enough for dark text.
+    static let background = Color(hex: 0xC6D3BC)
+
     let context: SessionActivityWidget.Context
 
     var body: some View {
@@ -72,33 +75,35 @@ private struct LockScreenCountdown: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(session.title).font(.system(.headline, design: .rounded)).lineLimit(1)
                         Spacer(minLength: 8)
-                        Countdown(state: context.state).font(.system(.title, design: .rounded, weight: .heavy)).frame(width: 130)
+                        Countdown(state: context.state, font: .system(.title, design: .rounded, weight: .heavy)).frame(width: 130)
                     }
                     HStack(alignment: .bottom, spacing: 10) {
-                        PlantView(plant: session.plant, growth: max(0.2, context.state.growth)).frame(width: 40, height: 46)
+                        PlantView(plant: session.plant, growth: max(0.4, context.state.growth)).frame(width: 46, height: 52)
                         VStack(alignment: .leading, spacing: 6) {
                             Text("In bloom at \(context.state.end.formatted(date: .omitted, time: .shortened))")
                                 .font(.system(.subheadline, design: .rounded, weight: .medium))
                             Growing(state: context.state).tint(Palette.forest)
                         }
                         .padding(.bottom, 6)
-                        PlantView(plant: session.plant, growth: 1).frame(width: 40, height: 46)
+                        PlantView(plant: session.plant, growth: 1).frame(width: 46, height: 52)
                     }
                 }
             }
         }
         .foregroundStyle(Palette.forest)
         .padding(16)
+        .background(Self.background)
     }
 }
 
 /// Counts down by itself, without waking Sprout.
 private struct Countdown: View {
     let state: SessionActivityAttributes.ContentState
+    let font: Font
 
     var body: some View {
         Text(timerInterval: state.start...state.end, countsDown: true)
-            .monospacedDigit()
+            .font(font.monospacedDigit())
             .multilineTextAlignment(.trailing)
             .lineLimit(1)
             .minimumScaleFactor(0.6)

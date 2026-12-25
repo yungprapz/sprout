@@ -20,12 +20,23 @@ struct LivingGarden: View {
                     context.draw(GardenScene.landscape(placements: places, hour: sky.hour, season: sky.season,
                                                        width: width, height: height))
                 }
+                .contentShape(.rect)
+                .onTapGesture { select(nil) }
                 .accessibilityElement()
                 .accessibilityLabel(plants.isEmpty ? "An empty garden, ready for its first plant" : "Your garden, with \(plants.count) plants")
                 ForEach(places, id: \.index) { place in
                     plant(place, session: sessions[place.index])
                 }
                 ambience(sky, count: plants.count, width: width, height: height)
+                if let place = places.first(where: { sessions[$0.index].id == selected }) {
+                    // Just above the plant, but always inside the garden.
+                    PlantNote(session: sessions[place.index])
+                        .frame(width: min(270, width - 40))
+                        .position(x: min(max(place.origin.x, 155), width - 155),
+                                  y: max(height * 0.3, place.origin.y - place.size * 1.16 - 56))
+                        .onTapGesture { select(nil) }
+                        .transition(.scale(scale: 0.8, anchor: .bottom).combined(with: .opacity))
+                }
             }
         }
         .background(sky.gradient)
@@ -35,17 +46,19 @@ struct LivingGarden: View {
     private func plant(_ place: GardenScene.Placement, session: SessionRecord) -> some View {
         // The same proportions PlantView uses to stand a plant on its frame.
         let frame = CGSize(width: max(44, place.size * 1.06), height: max(44, place.size * 1.16))
-        return Button { selected = session.id } label: {
+        return Button { select(selected == session.id ? nil : session.id) } label: {
             PlantView(plant: place.plant, growth: 1).modifier(Breeze(delay: Double(place.index % 5) * 0.5)).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .frame(width: frame.width, height: frame.height)
         .accessibilityLabel("\(place.plant.name.capitalized), \(session.memory), \(session.day)")
-        .popover(isPresented: Binding(get: { selected == session.id }, set: { if !$0 { selected = nil } })) {
-            PlantNote(session: session).presentationCompactAdaptation(.popover)
-        }
+        .scaleEffect(selected == session.id && !reduceMotion ? 1.08 : 1, anchor: .bottom)
         .modifier(Settling(isNew: newPlantID == session.id) { newPlantID = nil })
         .position(x: place.origin.x, y: place.origin.y - frame.height / 2 + place.size * 0.03)
+    }
+
+    private func select(_ id: UUID?) {
+        withAnimation(.spring(duration: 0.35, bounce: 0.3)) { selected = id }
     }
 
     private func ambience(_ sky: Sky, count: Int, width: Double, height: Double) -> some View {
@@ -72,11 +85,11 @@ private struct PlantNote: View {
             Text(session.memory).font(.body.weight(.medium))
             Text(session.day).font(.subheadline)
         }
-        .fixedSize()
-        .padding(20)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(Palette.charcoal)
-        .fontDesign(.rounded)
-        .presentationBackground(Palette.cream)
+        .background(Palette.cream, in: .rect(cornerRadius: 24))
+        .shadow(color: Palette.forest.opacity(0.25), radius: 12, y: 4)
     }
 }
 

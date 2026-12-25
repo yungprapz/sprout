@@ -16,7 +16,7 @@ struct HomeView: View {
                         .overlay(alignment: .top) { header(stats) }
                     // Holds the space the closed panel covers, so opening it
                     // slides over the garden instead of squashing it.
-                    panel(stats, isOpen: false).hidden()
+                    panel(stats, isOpen: false).hidden().accessibilityHidden(true)
                 }
                 panel(stats, isOpen: showsWeek)
             }

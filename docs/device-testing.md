@@ -21,6 +21,7 @@ Nothing here can be checked in the Simulator. Use a development build, a 15 minu
 
 ## Lock Screen countdown
 
+- [ ] The first time, iOS asks on the Lock Screen whether to allow it. Choose Allow.
 - [ ] It appears when a session starts, and in the Dynamic Island on phones that have one.
 - [ ] It turns into the finished flower at the end with Sprout closed.
 - [ ] Swiping it away does not end the session, and it does not come back.

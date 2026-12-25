@@ -68,9 +68,9 @@ public enum GardenScene {
                 let size = 0.9 + Double(index * 7 % 5) * 0.3
                 art.ellipse(0xFFFBEA, P(width * fraction(index, 0.618), height * 0.4 * fraction(index, 0.7549)), size, size)
             }
-            art.ellipse(0xFFF9E3, P(width * 0.74, height * 0.3), radius * 0.8, radius * 0.8)
-            art.ellipse(0xEFE8D2, P(width * 0.74 - radius * 0.25, height * 0.3 + radius * 0.1), radius * 0.16, radius * 0.16)
-            art.ellipse(0xEFE8D2, P(width * 0.74 + radius * 0.25, height * 0.3 - radius * 0.25), radius * 0.11, radius * 0.11)
+            art.ellipse(0xFFF9E3, P(width * 0.84, height * 0.36), radius * 0.8, radius * 0.8)
+            art.ellipse(0xEFE8D2, P(width * 0.84 - radius * 0.25, height * 0.36 + radius * 0.1), radius * 0.16, radius * 0.16)
+            art.ellipse(0xEFE8D2, P(width * 0.84 + radius * 0.25, height * 0.36 - radius * 0.25), radius * 0.11, radius * 0.11)
         } else {
             // Rises on the left at 5 and sets on the right at 21.
             let passed = (hour - 5) / 16
