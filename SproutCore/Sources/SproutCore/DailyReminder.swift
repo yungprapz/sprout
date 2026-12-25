@@ -5,7 +5,7 @@ public enum DailyReminder {
     /// iOS keeps at most 64 pending notifications for each app. Opening Sprout
     /// plans the days again, so the reminders run out only after a month away.
     public static let daysAhead = 30
-    public static let defaultMinute = 19 * 60
+    public static let defaultMinute = 9 * 60
 
     /// The coming reminders, in local time. Today is left out once its time has
     /// passed, during a session, or after a finished one.
