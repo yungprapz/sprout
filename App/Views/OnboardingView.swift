@@ -39,12 +39,12 @@ struct OnboardingView: View {
         switch step {
         case .welcome:
             heading("Put your phone down. Grow something.",
-                    "Tap your sticker and your apps rest while a plant grows. Every one you finish stays in your garden.")
+                    "Start a session and your apps rest while a plant grows. Only your sticker unlocks them early.")
         case .permission:
             heading("Let Sprout quiet your apps", "iOS uses Screen Time to do this. Sprout never sees which apps you choose or how you use them.")
         case .pair:
             heading(model.state.tags.isEmpty ? "Pair your sticker" : "Sticker paired",
-                    model.state.tags.isEmpty ? "Hold it against the top of your iPhone." : "Keep it somewhere you like to be without your phone, such as the kitchen or by your bed.")
+                    model.state.tags.isEmpty ? "Hold it against the top of your iPhone." : "It unlocks your apps early, so keep it a walk away, such as in the kitchen or by the front door.")
         case .essentials:
             heading("What should always work?", "Start with Phone and Messages. Then add maps, banking, health and sign-in code apps. Pick apps one by one, up to 50, because choosing a category adds everything in it.")
             SelectionButton(mode: .essentialsOnly)

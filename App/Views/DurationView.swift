@@ -129,8 +129,8 @@ extension CommitmentLevel {
 
     var startNote: String {
         switch self {
-        case .standard: return "Leaving early takes a tap of your sticker."
-        case .committed: return "Leaving early takes a tap of your sticker, a written reason and a 5 minute wait."
+        case .standard: return "Unlocking early takes a tap of your sticker."
+        case .committed: return "Unlocking early takes a tap of your sticker, a written reason and a 5 minute wait."
         case .accountability: return "Leaving early also lets your partner know."
         }
     }

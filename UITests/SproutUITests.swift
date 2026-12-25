@@ -92,6 +92,20 @@ final class SproutUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Your week"].waitForExistence(timeout: 5))
     }
 
+    func testStandardUnlocksWithOneTap() {
+        onboard()
+        tap("Settings")
+        let level = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Level'")).firstMatch
+        for _ in 0..<5 where !(level.exists && level.isHittable) { app.swipeUp() }
+        level.tap()
+        tap("Standard")
+        app.navigationBars.buttons.firstMatch.tap()
+        startSession()
+        XCTAssertFalse(app.buttons["Leave early"].exists)
+        tap("Unlock with sticker")
+        XCTAssertTrue(app.buttons["Your week"].waitForExistence(timeout: 5))
+    }
+
     func testEmergencyRelease() {
         onboard()
         startSession()
@@ -154,12 +168,12 @@ final class SproutUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Blocking is on"].waitForExistence(timeout: 5))
         screenshot("1b Setup")
         tap("Finish setup")
-        XCTAssertTrue(app.buttons["Tap your sticker"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Start a session"].waitForExistence(timeout: 5))
         screenshot("1c Empty home")
     }
 
     private func startSession() {
-        tap("Tap your sticker")
+        tap("Start a session")
         let start = app.buttons["startSession"]
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         tap("Family")

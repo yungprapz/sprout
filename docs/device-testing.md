@@ -7,7 +7,7 @@ Nothing here can be checked in the Simulator. Use a development build, a 15 minu
 - [ ] The sticker pairs, and a different sticker is refused.
 - [ ] Starting a session blocks an app that is not on the essentials list.
 - [ ] The block screen shows "Resting for now".
-- [ ] Tapping the sticker again leaves the session running.
+- [ ] In Standard, Unlock with sticker ends the session with one tap. A different sticker does not.
 - [ ] Apps unblock at the end with Sprout closed. Note how many seconds late.
 - [ ] The same happens when the phone is locked at the end and unlocked later.
 

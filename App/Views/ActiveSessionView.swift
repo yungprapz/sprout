@@ -18,15 +18,24 @@ struct ActiveSessionView: View {
                         }
                         Text("You can put your phone down now.").font(.title3.weight(.semibold)).foregroundStyle(Palette.forest)
                             .padding(.vertical, 8)
-                        HStack {
-                            Button("Leave early") {
-                                model.requestExit()
-                                showsExit = true
+                        if session.commitment.requiresReason {
+                            HStack {
+                                Button("Leave early") {
+                                    model.requestExit()
+                                    showsExit = true
+                                }
+                                Spacer()
+                                Button("Emergency release") { showsEmergency = true }
                             }
-                            Spacer()
-                            Button("Emergency release") { showsEmergency = true }
+                            .buttonStyle(QuietButton())
+                        } else {
+                            Button { Task { await model.unlockWithSticker() } } label: {
+                                Label("Unlock with sticker", systemImage: "wave.3.right")
+                            }
+                            .buttonStyle(SecondaryButton())
+                            .disabled(model.isScanning)
+                            Button("Emergency release") { showsEmergency = true }.buttonStyle(QuietButton())
                         }
-                        .buttonStyle(QuietButton())
                         if model.services.mode == .simulated { simulationControls }
                     }
                     .padding(20)

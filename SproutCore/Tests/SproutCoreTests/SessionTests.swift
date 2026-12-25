@@ -4,6 +4,22 @@ import XCTest
 final class SessionTests: XCTestCase {
     let clock = FakeClock()
 
+    func testStartsWithoutTheStickerButUnlocksOnlyWithIt() throws {
+        let clock = FakeClock()
+        var empty = SproutState()
+        XCTAssertEqual(empty.requestStart(now: clock.now()), .unknownTag)
+
+        var state = try SproutState.ready(commitment: .standard, now: clock.now())
+        guard case .readyToStart(let permit) = state.requestStart(now: clock.now()) else { return XCTFail("no permit") }
+        _ = try state.start(permit, duration: 30 * minute, now: clock.now())
+        try state.requestExit(now: clock.now())
+        assertThrows(.exitNotReady, try state.confirmExit(now: clock.now()))
+        XCTAssertEqual(state.handleScan(tagID: "other", now: clock.now()), .unknownTag)
+        assertThrows(.exitNotReady, try state.confirmExit(now: clock.now()))
+        XCTAssertEqual(state.handleScan(tagID: "tag", now: clock.now()), .exitScanAccepted)
+        XCTAssertEqual(try state.confirmExit(now: clock.now()).outcome, .endedEarly)
+    }
+
     func testUnknownTagCannotStart() throws {
         var state = try SproutState.ready(now: clock.now())
         XCTAssertEqual(state.handleScan(tagID: "other", now: clock.now()), .unknownTag)
@@ -16,7 +32,7 @@ final class SessionTests: XCTestCase {
         for _ in 0..<5 {
             clock.advance(1)
             XCTAssertEqual(state.handleScan(tagID: "tag", now: clock.now()), .sessionActive)
-            XCTAssertEqual(state.handleShortcutTap(now: clock.now()), .sessionActive)
+            XCTAssertEqual(state.requestStart(now: clock.now()), .sessionActive)
         }
         XCTAssertEqual(state.activeSession, session)
     }
@@ -128,7 +144,7 @@ final class SessionTests: XCTestCase {
         try state.requestExit(now: clock.now())
         assertThrows(.exitNotReady, try state.submitReason("A good enough reason", now: clock.now()))
         assertThrows(.exitNotReady, try state.confirmExit(now: clock.now()))
-        XCTAssertEqual(state.handleShortcutTap(now: clock.now()), .sessionActive)
+        XCTAssertEqual(state.requestStart(now: clock.now()), .sessionActive)
         XCTAssertEqual(state.handleScan(tagID: "other", now: clock.now()), .unknownTag)
         XCTAssertEqual(state.activeSession?.exitStage(at: clock.now()), .awaitingScan)
         XCTAssertEqual(state.handleScan(tagID: "tag", now: clock.now()), .exitScanAccepted)

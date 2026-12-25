@@ -49,7 +49,7 @@ struct RootView: View {
             .onChange(of: ShortcutInbox.shared.tapCount, initial: true) { _, count in
                 if count > 0 {
                     model.refresh()
-                    model.shortcutTapped()
+                    model.requestStart()
                 }
             }
     }

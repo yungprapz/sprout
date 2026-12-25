@@ -2,7 +2,7 @@
 
 ## How a session works
 
-1. A tap gives the app the sticker's factory-set identifier. `SproutState` checks that it is paired and issues a start permit.
+1. The person starts from the app. `SproutState` checks that a sticker is paired, because it is what unlocks a session early, and issues a start permit.
 2. `SessionCoordinator` saves the session, schedules its end with iOS, and then blocks apps. The order means a failure cannot leave apps blocked with nothing set to unblock them.
 3. When the time is up, iOS wakes the monitor extension, which records the session and unblocks everything.
 
@@ -26,7 +26,7 @@ A session measures elapsed time with the device's monotonic clock, so changing t
 | Tap the paired sticker | Yes | Yes |
 | Write a reason | No | Yes |
 | Wait 5 minutes | No | Yes |
-| Confirm | Yes | Yes |
+| Confirm | No, the tap is enough | Yes |
 
 Committed is the default. Accountability appears in Phase 2 because telling a partner requires a server. Confirmation is open for 10 minutes and then lapses, so an exit cannot be prepared in advance and used hours later.
 

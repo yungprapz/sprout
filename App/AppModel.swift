@@ -147,9 +147,10 @@ final class AppModel {
         perform { state, now in state.handleScan(tagID: tagID, now: now) }.map(handle)
     }
 
-    func shortcutTapped() {
+    /// From the button on Home or a Shortcuts automation.
+    func requestStart() {
         guard state.hasCompletedOnboarding else { return }
-        perform { state, now in state.handleShortcutTap(now: now) }.map(handle)
+        perform { state, now in state.requestStart(now: now) }.map(handle)
     }
 
     private func handle(_ outcome: ScanOutcome) {
@@ -178,6 +179,23 @@ final class AppModel {
     }
 
     // MARK: Leaving early
+
+    /// Standard needs only the sticker, so one tap ends the session.
+    func unlockWithSticker() async {
+        requestExit()
+        guard let tagID = await scan(prompt: "Tap your sticker to unlock your apps."),
+              let outcome = perform({ state, now in state.handleScan(tagID: tagID, now: now) }) else {
+            return cancelExit()
+        }
+        switch outcome {
+        case .exitScanAccepted: confirmExit()
+        case .unknownTag:
+            cancelExit()
+            handle(outcome)
+        // Time ran out during the scan, so there is nothing left to unlock.
+        case .readyToStart, .sessionActive: refresh()
+        }
+    }
 
     func requestExit() { perform { state, now in try state.requestExit(now: now) } }
     func cancelExit() { perform { state, _ in state.cancelExit() } }

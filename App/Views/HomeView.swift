@@ -60,11 +60,8 @@ struct HomeView: View {
                 }
                 .transition(.opacity)
             }
-            Button { Task { await model.tapSticker() } } label: {
-                Label("Tap your sticker", systemImage: "wave.3.right")
-            }
-            .buttonStyle(PrimaryButton())
-            .disabled(model.isScanning)
+            Button { model.requestStart() } label: { Label("Start a session", systemImage: "leaf.fill") }
+                .buttonStyle(PrimaryButton())
         }
         .padding(.horizontal, 24)
         .padding(.top, 10)

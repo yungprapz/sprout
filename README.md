@@ -1,8 +1,8 @@
 # Sprout
 
-Sprout is an iPhone app paired with an NFC sticker. Tapping the sticker starts a focus session, and distracting apps stay blocked until the time is up. Tapping again does not end the session.
+Sprout is an iPhone app paired with an NFC sticker. A focus session starts in the app, and distracting apps stay blocked until the time is up. Unlocking them sooner takes a tap of the sticker.
 
-Phase 1 is written and its session rules are tested. **Sticker reading and app blocking have not yet been tried on a real iPhone.** That is the next step, and [docs/device-testing.md](docs/device-testing.md) lists what to check.
+Phase 1 is written and its session rules are tested. Sticker reading and app blocking have been tried on one iPhone. [docs/device-testing.md](docs/device-testing.md) lists what to check on others.
 
 ## What works where
 

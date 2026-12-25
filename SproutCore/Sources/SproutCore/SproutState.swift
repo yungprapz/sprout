@@ -12,7 +12,8 @@ public enum SproutError: Error, Equatable {
     case exitNotReady
 }
 
-/// Proof that a session start came from a tap. Only `SproutState` creates one.
+/// Proof that a session may start: setup is done and none is running. Only
+/// `SproutState` creates one.
 public struct StartPermit: Equatable, Sendable {
     init() {}
 }
@@ -79,9 +80,10 @@ public struct SproutState: Codable, Equatable, Sendable {
         return .exitScanAccepted
     }
 
-    /// A Shortcuts automation cannot prove which sticker was tapped, so this
-    /// path may start a session and is never accepted for an exit.
-    public mutating func handleShortcutTap(now: Moment) -> ScanOutcome {
+    /// Starting needs no sticker, from the app or a Shortcuts automation. One
+    /// must be paired, because it is what ends a session early. This path is
+    /// never accepted for an exit.
+    public mutating func requestStart(now: Moment) -> ScanOutcome {
         reconcile(now: now)
         if tags.isEmpty { return .unknownTag }
         return activeSession == nil ? .readyToStart(StartPermit()) : .sessionActive
